@@ -1,0 +1,127 @@
+<!-- views/dashboard-view.html -->
+<div id="dashboardView" style="display: none;">
+  <!-- Stats Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-primary-yellow">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-gray-500 text-sm">Today's Manpower</p>
+          <h3 class="text-3xl font-bold mt-2" id="todayManpower">0</h3>
+        </div>
+        <div class="bg-primary-yellow p-3 rounded-lg">
+          <i class="fas fa-users text-2xl text-gray-900"></i>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-green-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-gray-500 text-sm">Work Updates</p>
+          <h3 class="text-3xl font-bold mt-2" id="todayWorkUpdates">0</h3>
+        </div>
+        <div class="bg-green-100 p-3 rounded-lg">
+          <i class="fas fa-hard-hat text-2xl text-green-600"></i>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-gray-500 text-sm">Stock Entries</p>
+          <h3 class="text-3xl font-bold mt-2" id="todayStockEntries">0</h3>
+        </div>
+        <div class="bg-blue-100 p-3 rounded-lg">
+          <i class="fas fa-boxes text-2xl text-blue-600"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Quick Actions -->
+  <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+    <h3 class="text-lg font-bold mb-4">Quick Actions</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <button onclick="showView('manpower')" class="flex flex-col items-center justify-center p-4 bg-primary-yellow hover:bg-yellow-500 rounded-lg transition">
+        <i class="fas fa-users text-2xl mb-2"></i>
+        <span class="font-medium">Add Manpower</span>
+      </button>
+      <button onclick="showView('workupdate')" class="flex flex-col items-center justify-center p-4 bg-green-100 hover:bg-green-200 rounded-lg transition">
+        <i class="fas fa-camera text-2xl mb-2 text-green-600"></i>
+        <span class="font-medium">Work Update</span>
+      </button>
+      <button onclick="showView('stock')" class="flex flex-col items-center justify-center p-4 bg-blue-100 hover:bg-blue-200 rounded-lg transition">
+        <i class="fas fa-box text-2xl mb-2 text-blue-600"></i>
+        <span class="font-medium">Stock Entry</span>
+      </button>
+      <button onclick="window.print()" class="flex flex-col items-center justify-center p-4 bg-purple-100 hover:bg-purple-200 rounded-lg transition">
+        <i class="fas fa-print text-2xl mb-2 text-purple-600"></i>
+        <span class="font-medium">Print Report</span>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Recent Activity -->
+  <div class="bg-white rounded-xl shadow-md p-6">
+    <h3 class="text-lg font-bold mb-4">Recent Activity</h3>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Time</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">User</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Project</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200" id="recentActivity">
+          <!-- Dynamic content -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function loadDashboardData() {
+  if (!AppState.user) return;
+  
+  google.script.run
+    .withSuccessHandler(function(data) {
+      document.getElementById('todayManpower').textContent = data.manpowerCount;
+      document.getElementById('todayWorkUpdates').textContent = data.workUpdateCount;
+      document.getElementById('todayStockEntries').textContent = data.stockEntryCount;
+      
+      // Update recent activity
+      const activityTable = document.getElementById('recentActivity');
+      activityTable.innerHTML = '';
+      
+      data.recentActivities.forEach(activity => {
+        const row = document.createElement('tr');
+        
+        const time = new Date(activity.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const typeBadge = getTypeBadge(activity.type);
+        
+        row.innerHTML = `
+          <td class="px-6 py-4 whitespace-nowrap">${time}</td>
+          <td class="px-6 py-4 whitespace-nowrap">${typeBadge}</td>
+          <td class="px-6 py-4 whitespace-nowrap">${activity.user}</td>
+          <td class="px-6 py-4 whitespace-nowrap">${AppState.currentProject?.clientName || 'N/A'}</td>
+        `;
+        
+        activityTable.appendChild(row);
+      });
+    })
+    .getDashboardData(AppState.user.userId, AppState.user.role);
+}
+
+function getTypeBadge(type) {
+  const badges = {
+    manpower: '<span class="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800">Manpower</span>',
+    work: '<span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Work Update</span>',
+    stock: '<span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">Stock</span>'
+  };
+  return badges[type] || '';
+}
+</script>

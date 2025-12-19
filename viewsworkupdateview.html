@@ -1,0 +1,409 @@
+<!-- views/workupdate-view.html -->
+<div id="workupdateView" style="display: none;">
+  <div class="mb-6 flex justify-between items-center">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">Work Update</h1>
+      <p class="text-gray-600">Update daily work progress for <span class="font-semibold" id="workProjectName">selected project</span></p>
+    </div>
+    <div>
+      <button id="addScheduleBtn" 
+              class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 flex items-center">
+        <i class="fas fa-calendar-plus mr-2"></i>
+        <span>Add Tomorrow's Schedule</span>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Project Info -->
+  <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center space-x-4">
+        <div class="bg-green-100 p-3 rounded-lg">
+          <i class="fas fa-camera text-2xl text-green-600"></i>
+        </div>
+        <div>
+          <h3 class="font-semibold text-gray-800">Work Update Entry</h3>
+          <p class="text-sm text-gray-600">Date: <span id="currentDateDisplay"></span></p>
+        </div>
+      </div>
+      <div class="text-right">
+        <p class="text-sm text-gray-600">Supervisor</p>
+        <p class="font-semibold" id="workSupervisorName">Loading...</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Rest of your workupdate-view.html stays the same... -->
+  
+  <!-- Main Form -->
+  <div class="bg-white rounded-xl shadow-md p-6">
+    <!-- Name Field -->
+    <div class="mb-8">
+      <label class="block text-lg font-medium text-gray-700 mb-2">
+        <i class="fas fa-user text-yellow-500 mr-2"></i>Your Name
+      </label>
+      <input type="text" id="workName" 
+             class="w-full md:w-1/2 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent text-lg"
+             placeholder="Enter your full name">
+    </div>
+    
+    <!-- Rest of your form stays the same... -->
+    
+    <!-- Upload Sections -->
+    <div id="uploadSections">
+      <!-- Dynamic upload sections will be added here -->
+    </div>
+        <!-- Upload Container (for reset function) -->
+    <div id="uploadContainer" style="display: none;"></div>
+    
+    <!-- Add More Button -->
+    <div class="mt-6 flex space-x-4">
+      <button onclick="addUploadSection()" class="bg-primary-yellow hover:bg-yellow-500 text-gray-900 font-medium py-3 px-6 rounded-lg transition flex items-center">
+        <i class="fas fa-plus mr-2"></i> Add More Photos
+      </button>
+      
+      <button onclick="removeUploadSection()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-3 px-6 rounded-lg transition flex items-center">
+        <i class="fas fa-minus mr-2"></i> Remove Last
+      </button>
+    </div>
+    
+    <!-- Guidelines -->
+    <div class="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+      <h4 class="font-medium text-blue-800 mb-2 flex items-center">
+        <i class="fas fa-info-circle mr-2"></i> Upload Guidelines
+      </h4>
+      <ul class="text-sm text-blue-700 space-y-1">
+        <li>• Maximum 10 photos per entry</li>
+        <li>• Supported formats: JPG, PNG, GIF</li>
+        <li>• Add clear comments describing the work</li>
+        <li>• Photos should clearly show work progress</li>
+      </ul>
+    </div>
+    
+    <!-- Preview Section -->
+    <div class="mt-8">
+      <h3 class="text-lg font-medium text-gray-800 mb-4">Photo Preview</h3>
+      <div id="imagePreview" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <!-- Images will be previewed here -->
+        <div class="text-center py-8 text-gray-400">
+          <i class="fas fa-image text-3xl mb-2"></i>
+          <p>No photos selected</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Submit Button -->
+    <div class="mt-8 pt-6 border-t border-gray-200">
+      <button onclick="submitWorkUpdate()" id="submitWorkBtn" class="w-full md:w-auto bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold py-3 px-8 rounded-lg transition duration-300 shadow-lg flex items-center justify-center">
+        <i class="fas fa-paper-plane mr-2"></i>
+        <span>Submit Work Update</span>
+        <div id="workSubmitSpinner" class="hidden ml-2">
+          <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+        </div>
+      </button>
+    </div>
+    
+    <!-- Success Message -->
+    <div id="workSuccessMessage" class="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg hidden">
+      <div class="flex items-center">
+        <i class="fas fa-check-circle text-green-500 text-xl mr-3"></i>
+        <div>
+          <p class="font-medium text-green-800">Work update submitted successfully!</p>
+          <p class="text-sm text-green-600 mt-1">Photos have been uploaded to Drive</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let uploadSections = [];
+let imagePreviews = [];
+
+function initWorkUpdateView() {
+  console.log('📸 Initializing Work Update View');
+  
+  if (!AppState.currentProject) {
+    alert('⚠️ Please select a project first');
+    showView('dashboard');
+    return;
+  }
+  
+  // Update project name
+  document.getElementById('workProjectName').textContent = AppState.currentProject.clientName;
+  
+  // Update supervisor name
+  document.getElementById('workSupervisorName').textContent = AppState.user.name;
+  
+  // Set user name in input field
+  document.getElementById('workName').value = AppState.user.name;
+  
+  // Set current date
+  const now = new Date();
+  document.getElementById('currentDateDisplay').textContent = 
+    now.toLocaleDateString('en-IN', { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+  
+  // Initialize with 2 upload sections
+  resetUploadSections();
+}
+
+function resetUploadSections() {
+  // Clear existing
+  const container = document.getElementById('uploadContainer');
+  container.innerHTML = '';
+
+  // Clear arrays
+  uploadSections = [];
+  imagePreviews = [];
+  
+  // Add two initial sections
+  addUploadSection();
+  addUploadSection();
+}
+
+function addUploadSection() {
+  if (uploadSections.length >= 10) {
+    alert('Maximum 10 photos allowed per entry');
+    return;
+  }
+  
+  const sectionId = `section-${uploadSections.length + 1}`;
+  const section = {
+    id: sectionId,
+    file: null,
+    remark: ''
+  };
+  
+  uploadSections.push(section);
+  renderUploadSections();
+}
+
+function removeUploadSection() {
+  if (uploadSections.length > 1) {
+    uploadSections.pop();
+    renderUploadSections();
+    updateImagePreview();
+  }
+}
+
+function renderUploadSections() {
+  const container = document.getElementById('uploadSections');
+  if (!container) {
+    console.error('uploadSections container not found');
+    return;
+  }
+  
+  container.innerHTML = '';
+  
+  uploadSections.forEach((section, index) => {
+    const sectionDiv = document.createElement('div');
+    sectionDiv.className = 'mb-6 p-4 border border-gray-200 rounded-lg bg-gray-50';
+    sectionDiv.innerHTML = `
+      <div class="flex justify-between items-center mb-3">
+        <h4 class="font-medium text-gray-800">
+          <i class="fas fa-camera text-yellow-500 mr-2"></i>Photo #${index + 1}
+        </h4>
+        <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">Optional</span>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Upload Photo</label>
+          <div class="relative">
+            <input type="file" 
+                   accept="image/*" 
+                   onchange="handleFileUpload(${index}, this)"
+                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-yellow-50 file:text-yellow-700 hover:file:bg-yellow-100">
+          </div>
+          <p class="text-xs text-gray-500 mt-1">Max 5MB • JPG, PNG, GIF</p>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Work Description</label>
+          <textarea rows="3" 
+                    oninput="updateRemark(${index}, this.value)"
+                    placeholder="Describe the work shown in photo..."
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent">${section.remark || ''}</textarea>
+          <p class="text-xs text-gray-500 mt-1">Describe progress, issues, or details</p>
+        </div>
+      </div>
+    `;
+    container.appendChild(sectionDiv);
+  });
+}
+
+function handleFileUpload(index, input) {
+  const file = input.files[0];
+  if (!file) return;
+  
+  // Validate file size (5MB max)
+  if (file.size > 5 * 1024 * 1024) {
+    alert('File size must be less than 5MB');
+    input.value = '';
+    return;
+  }
+  
+  // Validate file type
+  const validTypes = ['image/jpeg', 'image/png', 'image/gif'];
+  if (!validTypes.includes(file.type)) {
+    alert('Please upload only JPG, PNG, or GIF images');
+    input.value = '';
+    return;
+  }
+  
+  // Update section data
+  uploadSections[index].file = file;
+  
+  // Create preview
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    imagePreviews[index] = e.target.result;
+    updateImagePreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateRemark(index, value) {
+  uploadSections[index].remark = value;
+}
+
+function updateImagePreview() {
+  const container = document.getElementById('imagePreview');
+  container.innerHTML = '';
+  
+  if (imagePreviews.length === 0) {
+    container.innerHTML = `
+      <div class="col-span-4 text-center py-8 text-gray-400">
+        <i class="fas fa-image text-3xl mb-2"></i>
+        <p>No photos selected</p>
+      </div>
+    `;
+    return;
+  }
+  
+  imagePreviews.forEach((preview, index) => {
+    if (preview) {
+      const previewDiv = document.createElement('div');
+      previewDiv.className = 'relative group';
+      previewDiv.innerHTML = `
+        <div class="aspect-square rounded-lg overflow-hidden border border-gray-200">
+          <img src="${preview}" alt="Preview ${index + 1}" class="w-full h-full object-cover">
+        </div>
+        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition flex items-center justify-center opacity-0 group-hover:opacity-100">
+          <button onclick="removeImage(${index})" class="bg-red-500 hover:bg-red-600 text-white p-2 rounded-full">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="mt-2 text-xs text-gray-600 truncate">Photo ${index + 1}</div>
+      `;
+      container.appendChild(previewDiv);
+    }
+  });
+}
+
+function removeImage(index) {
+  imagePreviews[index] = null;
+  uploadSections[index].file = null;
+  
+  // Clear file input
+  const inputs = document.querySelectorAll('input[type="file"]');
+  if (inputs[index]) {
+    inputs[index].value = '';
+  }
+  
+  updateImagePreview();
+}
+
+function submitWorkUpdate() {
+  const name = document.getElementById('workName').value.trim();
+  if (!name) {
+    alert('Please enter your name');
+    return;
+  }
+  
+  // Filter sections that have files
+  const validSections = uploadSections.filter(section => section.file !== null);
+  if (validSections.length === 0) {
+    alert('Please upload at least one photo');
+    return;
+  }
+  
+  // Prepare data
+  const data = {
+    userId: AppState.user.userId,
+    projectId: AppState.currentProject.id,
+    name: name,
+    images: [],
+    remarks: []
+  };
+  
+  // Read files as base64
+  const promises = validSections.map(section => {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        resolve({
+          image: e.target.result,
+          remark: section.remark
+        });
+      };
+      reader.readAsDataURL(section.file);
+    });
+  });
+  
+  // Show loading
+  const submitBtn = document.getElementById('submitWorkBtn');
+  const spinner = document.getElementById('workSubmitSpinner');
+  submitBtn.disabled = true;
+  spinner.classList.remove('hidden');
+  
+  // Process all files
+  Promise.all(promises).then(results => {
+    results.forEach(result => {
+      data.images.push(result.image);
+      data.remarks.push(result.remark);
+    });
+    
+    // Submit to server
+    google.script.run
+      .withSuccessHandler(function(response) {
+        if (response.status === 'success') {
+          // Show success message
+          document.getElementById('workSuccessMessage').classList.remove('hidden');
+          
+          // Reset form after 2 seconds
+          setTimeout(() => {
+            resetWorkForm();
+            document.getElementById('workSuccessMessage').classList.add('hidden');
+            submitBtn.disabled = false;
+            spinner.classList.add('hidden');
+            
+            // Redirect to dashboard
+            showView('dashboard');
+          }, 2000);
+        }
+      })
+      .withFailureHandler(function(error) {
+        alert('Error submitting work update: ' + error.message);
+        submitBtn.disabled = false;
+        spinner.classList.add('hidden');
+      })
+      .saveWorkUpdate(data);
+  });
+}
+
+function resetWorkForm() {
+  uploadSections = [];
+  imagePreviews = [];
+  addUploadSection();
+  addUploadSection();
+  document.getElementById('workName').value = AppState.user?.name || '';
+  renderUploadSections();
+  updateImagePreview();
+}
+</script>

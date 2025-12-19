@@ -1,0 +1,557 @@
+<!-- views/stock-view.html -->
+<div id="stockView" style="display: none;">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Stock Entry</h1>
+    <p class="text-gray-600">Record stock transactions for <span class="font-semibold" id="stockProjectName">selected project</span></p>
+  </div>
+  
+  <!-- Stock Type Selector -->
+  <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+    <h3 class="text-lg font-semibold text-gray-800 mb-4">Select Stock Entry Type</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <button onclick="selectStockType('Consumption')" id="btnConsumption" 
+              class="p-4 border-2 border-yellow-300 bg-yellow-50 rounded-lg text-left hover:bg-yellow-100 transition">
+        <div class="flex items-center mb-2">
+          <div class="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center mr-3">
+            <i class="fas fa-box-open text-white"></i>
+          </div>
+          <span class="font-semibold text-gray-800">Consumption</span>
+        </div>
+        <p class="text-sm text-gray-600">Record materials used on site</p>
+      </button>
+      
+      <button onclick="selectStockType('Gate Entry')" id="btnGateEntry"
+              class="p-4 border-2 border-gray-200 bg-gray-50 rounded-lg text-left hover:bg-gray-100 transition">
+        <div class="flex items-center mb-2">
+          <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center mr-3">
+            <i class="fas fa-truck-loading text-white"></i>
+          </div>
+          <span class="font-semibold text-gray-800">Gate Entry</span>
+        </div>
+        <p class="text-sm text-gray-600">Materials received at gate</p>
+      </button>
+      
+      <button onclick="selectStockType('Purchase')" id="btnPurchase"
+              class="p-4 border-2 border-gray-200 bg-gray-50 rounded-lg text-left hover:bg-gray-100 transition">
+        <div class="flex items-center mb-2">
+          <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center mr-3">
+            <i class="fas fa-shopping-cart text-white"></i>
+          </div>
+          <span class="font-semibold text-gray-800">Purchase Request</span>
+        </div>
+        <p class="text-sm text-gray-600">Request new materials</p>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Main Form -->
+  <div class="bg-white rounded-xl shadow-md p-6" id="stockFormContainer" style="display: none;">
+    <!-- Form Header -->
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h3 class="text-lg font-semibold text-gray-800" id="formTitle">Stock Entry</h3>
+        <p class="text-sm text-gray-600" id="formSubtitle">Fill the details below</p>
+      </div>
+      <span class="px-3 py-1 rounded-full text-sm font-semibold" id="typeBadge">
+        <i class="fas fa-tag mr-1"></i>Type
+      </span>
+    </div>
+    
+    <!-- Basic Information -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Your Name *</label>
+        <input type="text" id="stockDoerName" required
+               value="${AppState.user?.name || ''}"
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+               placeholder="Enter your full name">
+      </div>
+      
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
+        <input type="date" id="stockDate" 
+               value="${new Date().toISOString().split('T')[0]}"
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
+      </div>
+    </div>
+    
+    <!-- Description -->
+    <div class="mb-6">
+      <label class="block text-sm font-medium text-gray-700 mb-2">Description *</label>
+      <textarea id="stockDescription" rows="3" required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                placeholder="Describe the stock item, material, or request..."></textarea>
+    </div>
+    
+    <!-- Dynamic Fields -->
+    <div id="dynamicFields">
+      <!-- Fields will be inserted here based on stock type -->
+    </div>
+    
+    <!-- Image Upload -->
+    <div id="imageUploadSection" class="mb-6">
+      <label class="block text-sm font-medium text-gray-700 mb-2">Upload Images (Optional)</label>
+      <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-yellow-400 transition">
+        <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-3"></i>
+        <p class="text-gray-600 mb-2">Drag & drop images or click to browse</p>
+        <p class="text-sm text-gray-500 mb-4">Max 5 images • 5MB each • JPG, PNG</p>
+        <input type="file" id="stockImageUpload" multiple accept="image/*"
+               class="hidden" onchange="handleStockImages(this)">
+        <button onclick="document.getElementById('stockImageUpload').click()"
+                class="bg-primary-yellow hover:bg-yellow-500 text-gray-900 font-medium py-2 px-4 rounded-lg transition">
+          <i class="fas fa-upload mr-2"></i>Select Images
+        </button>
+      </div>
+      <div id="imagePreviewContainer" class="mt-4 grid grid-cols-2 md:grid-cols-5 gap-3">
+        <!-- Image previews will appear here -->
+      </div>
+    </div>
+    
+    <!-- Submit Section -->
+    <div class="pt-6 border-t border-gray-200">
+      <div class="flex flex-col md:flex-row md:items-center justify-between">
+        <div class="mb-4 md:mb-0">
+          <h4 class="font-medium text-gray-800">Ready to Submit</h4>
+          <p class="text-sm text-gray-600" id="formSummary">Fill all required fields</p>
+        </div>
+        <div>
+          <button onclick="submitStockEntry()" id="submitStockBtn"
+                  class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold py-3 px-8 rounded-lg transition duration-300 shadow-lg flex items-center">
+            <i class="fas fa-check-circle mr-2"></i>
+            <span>Submit Stock Entry</span>
+            <div id="stockSubmitSpinner" class="hidden ml-2">
+              <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Success Message -->
+    <div id="stockSuccessMessage" class="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg hidden">
+      <div class="flex items-center">
+        <i class="fas fa-check-circle text-green-500 text-xl mr-3"></i>
+        <div>
+          <p class="font-medium text-green-800">Stock entry submitted successfully!</p>
+          <p class="text-sm text-green-600 mt-1">Record saved to database</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedStockType = '';
+let stockImages = [];
+let stockData = {};
+
+function initStockView() {
+  if (!AppState.currentProject) {
+    alert('Please select a project first');
+    showView('dashboard');
+    return;
+  }
+  
+  document.getElementById('stockProjectName').textContent = AppState.currentProject.clientName;
+  
+  // Reset form
+  resetStockForm();
+}
+
+function selectStockType(type) {
+  selectedStockType = type;
+  
+  // Update button styles
+  ['Consumption', 'Gate Entry', 'Purchase'].forEach(t => {
+    const btn = document.getElementById(`btn${t.replace(' ', '')}`);
+    if (t === type) {
+      btn.classList.remove('border-gray-200', 'bg-gray-50');
+      btn.classList.add('border-yellow-300', 'bg-yellow-50');
+    } else {
+      btn.classList.remove('border-yellow-300', 'bg-yellow-50');
+      btn.classList.add('border-gray-200', 'bg-gray-50');
+    }
+  });
+  
+  // Show form container
+  document.getElementById('stockFormContainer').style.display = 'block';
+  
+  // Update form header
+  document.getElementById('formTitle').textContent = `${type} Entry`;
+  document.getElementById('typeBadge').innerHTML = `
+    <i class="fas fa-tag mr-1"></i>${type}
+  `;
+  
+  // Set badge color
+  const badge = document.getElementById('typeBadge');
+  badge.className = 'px-3 py-1 rounded-full text-sm font-semibold ';
+  if (type === 'Consumption') badge.classList.add('bg-yellow-100', 'text-yellow-800');
+  if (type === 'Gate Entry') badge.classList.add('bg-blue-100', 'text-blue-800');
+  if (type === 'Purchase') badge.classList.add('bg-green-100', 'text-green-800');
+  
+  // Update dynamic fields
+  updateDynamicFields();
+}
+
+function updateDynamicFields() {
+  const container = document.getElementById('dynamicFields');
+  container.innerHTML = '';
+  
+  switch(selectedStockType) {
+    case 'Consumption':
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Quantity *</label>
+            <input type="number" id="stockQuantity" min="0" step="0.01" required
+                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                   placeholder="e.g., 100, 5.5, 25.75">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Unit</label>
+            <select id="stockUnit"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
+              <option value="Pieces">Pieces</option>
+              <option value="KG">Kilograms (KG)</option>
+              <option value="Liters">Liters</option>
+              <option value="Meters">Meters</option>
+              <option value="Square Meters">Square Meters</option>
+              <option value="Cubic Meters">Cubic Meters</option>
+              <option value="Bags">Bags</option>
+              <option value="Rolls">Rolls</option>
+              <option value="Boxes">Boxes</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Used For / Location</label>
+          <input type="text" id="stockLocation"
+                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                 placeholder="e.g., Ground Floor Slab, Terrace Waterproofing">
+        </div>
+      `;
+      document.getElementById('formSubtitle').textContent = 'Record materials consumed on site';
+      document.getElementById('imageUploadSection').style.display = 'block';
+      break;
+      
+    case 'Gate Entry':
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Quantity *</label>
+            <input type="number" id="stockQuantity" min="0" step="0.01" required
+                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                   placeholder="Enter quantity">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Unit</label>
+            <select id="stockUnit"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
+              <option value="Pieces">Pieces</option>
+              <option value="KG">Kilograms (KG)</option>
+              <option value="Liters">Liters</option>
+              <option value="Meters">Meters</option>
+              <option value="Square Meters">Square Meters</option>
+              <option value="Cubic Meters">Cubic Meters</option>
+              <option value="Bags">Bags</option>
+              <option value="Rolls">Rolls</option>
+              <option value="Boxes">Boxes</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Bill Amount *</label>
+            <div class="relative">
+              <span class="absolute left-3 top-2 text-gray-500">₹</span>
+              <input type="number" id="stockAmount" min="0" step="0.01" required
+                     class="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                     placeholder="0.00">
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Supplier Name</label>
+            <input type="text" id="stockSupplier"
+                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                   placeholder="Supplier company name">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Vehicle Number</label>
+            <input type="text" id="stockVehicle"
+                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                   placeholder="e.g., MH-12-AB-1234">
+          </div>
+        </div>
+      `;
+      document.getElementById('formSubtitle').textContent = 'Record materials received at site gate';
+      document.getElementById('imageUploadSection').style.display = 'block';
+      break;
+      
+    case 'Purchase':
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Required Quantity *</label>
+            <input type="number" id="stockQuantity" min="0" step="0.01" required
+                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                   placeholder="Enter required quantity">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Unit</label>
+            <select id="stockUnit"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
+              <option value="Pieces">Pieces</option>
+              <option value="KG">Kilograms (KG)</option>
+              <option value="Liters">Liters</option>
+              <option value="Meters">Meters</option>
+              <option value="Square Meters">Square Meters</option>
+              <option value="Cubic Meters">Cubic Meters</option>
+              <option value="Bags">Bags</option>
+              <option value="Rolls">Rolls</option>
+              <option value="Boxes">Boxes</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Required By Date</label>
+          <input type="date" id="stockRequiredDate"
+                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
+        </div>
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+          <select id="stockPriority"
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
+            <option value="Low">Low</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="High">High</option>
+            <option value="Urgent">Urgent</option>
+          </select>
+        </div>
+      `;
+      document.getElementById('formSubtitle').textContent = 'Request new materials for purchase';
+      document.getElementById('imageUploadSection').style.display = 'none';
+      break;
+  }
+}
+
+function handleStockImages(input) {
+  const files = Array.from(input.files);
+  
+  // Validate files
+  files.forEach(file => {
+    // Check size
+    if (file.size > 5 * 1024 * 1024) {
+      alert(`File "${file.name}" is too large (max 5MB)`);
+      return;
+    }
+    
+    // Check type
+    const validTypes = ['image/jpeg', 'image/png', 'image/gif'];
+    if (!validTypes.includes(file.type)) {
+      alert(`File "${file.name}" must be an image (JPG, PNG, GIF)`);
+      return;
+    }
+    
+    // Add to array if not already at limit
+    if (stockImages.length < 5) {
+      stockImages.push(file);
+    }
+  });
+  
+  updateStockImagePreview();
+}
+
+function updateStockImagePreview() {
+  const container = document.getElementById('imagePreviewContainer');
+  container.innerHTML = '';
+  
+  if (stockImages.length === 0) {
+    container.innerHTML = `
+      <div class="col-span-5 text-center py-4 text-gray-400">
+        <i class="fas fa-images text-2xl mb-2"></i>
+        <p class="text-sm">No images selected</p>
+      </div>
+    `;
+    return;
+  }
+  
+  stockImages.forEach((file, index) => {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const previewDiv = document.createElement('div');
+      previewDiv.className = 'relative group';
+      previewDiv.innerHTML = `
+        <div class="aspect-square rounded-lg overflow-hidden border border-gray-200">
+          <img src="${e.target.result}" alt="Preview" class="w-full h-full object-cover">
+        </div>
+        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition flex items-center justify-center opacity-0 group-hover:opacity-100">
+          <button onclick="removeStockImage(${index})" class="bg-red-500 hover:bg-red-600 text-white p-2 rounded-full">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="mt-1 text-xs text-gray-600 truncate">${file.name.substring(0, 15)}...</div>
+      `;
+      container.appendChild(previewDiv);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function removeStockImage(index) {
+  stockImages.splice(index, 1);
+  updateStockImagePreview();
+}
+
+// Replace your current submitStockEntry function with this:
+
+function submitStockEntry() {
+  console.log('📤 Submitting stock entry...');
+  
+  // Get common data
+  const doerName = document.getElementById('stockDoerName').value.trim();
+  const description = document.getElementById('stockDescription').value.trim();
+  
+  if (!doerName || !description) {
+    alert('⚠️ Please fill all required fields (*)');
+    return;
+  }
+  
+  // Prepare data based on stock type
+  const data = {
+    userId: AppState.user.userId,
+    projectId: AppState.currentProject.id,
+    doerName: doerName,
+    stockType: selectedStockType,
+    description: description,
+    date: document.getElementById('stockDate').value
+  };
+  
+  // Add type-specific fields
+  switch(selectedStockType) {
+    case 'Consumption':
+      data.quantity = parseFloat(document.getElementById('stockQuantity').value) || 0;
+      data.unit = document.getElementById('stockUnit').value;
+      data.location = document.getElementById('stockLocation').value;
+      break;
+      
+    case 'Gate Entry':
+      data.quantity = parseFloat(document.getElementById('stockQuantity').value) || 0;
+      data.unit = document.getElementById('stockUnit').value;
+      data.billAmount = parseFloat(document.getElementById('stockAmount').value) || 0;
+      data.supplier = document.getElementById('stockSupplier').value;
+      data.vehicle = document.getElementById('stockVehicle').value;
+      break;
+      
+    case 'Purchase':
+      data.quantity = parseFloat(document.getElementById('stockQuantity').value) || 0;
+      data.unit = document.getElementById('stockUnit').value;
+      data.requiredDate = document.getElementById('stockRequiredDate').value;
+      data.priority = document.getElementById('stockPriority').value;
+      break;
+  }
+  
+  // Process images if any
+  if (stockImages.length > 0) {
+    const imagePromises = stockImages.map(file => {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          resolve(e.target.result);
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+    
+    // Show loading
+    const submitBtn = document.getElementById('submitStockBtn');
+    const spinner = document.getElementById('stockSubmitSpinner');
+    submitBtn.disabled = true;
+    spinner.classList.remove('hidden');
+    
+    Promise.all(imagePromises).then(images => {
+      data.images = images;
+      sendStockData(data, submitBtn, spinner);
+    });
+  } else {
+    // No images, send directly
+    const submitBtn = document.getElementById('submitStockBtn');
+    const spinner = document.getElementById('stockSubmitSpinner');
+    submitBtn.disabled = true;
+    spinner.classList.remove('hidden');
+    sendStockData(data, submitBtn, spinner);
+  }
+}
+
+// Helper function to send stock data
+function sendStockData(data, submitBtn, spinner) {
+  console.log('Sending stock data:', data);
+  
+  google.script.run
+    .withSuccessHandler(function(responseString) {
+      console.log('📦 Stock response:', responseString);
+      
+      try {
+        const response = typeof responseString === 'string' ? JSON.parse(responseString) : responseString;
+        
+        if (response.status === 'success') {
+          // Show success
+          document.getElementById('stockSuccessMessage').classList.remove('hidden');
+          
+          // Reset form after delay
+          setTimeout(() => {
+            resetStockForm();
+            document.getElementById('stockSuccessMessage').classList.add('hidden');
+            submitBtn.disabled = false;
+            spinner.classList.add('hidden');
+            
+            // Redirect after 2 seconds
+            setTimeout(() => {
+              showView('dashboard');
+            }, 2000);
+          }, 1500);
+        } else {
+          alert('❌ Error: ' + (response.message || 'Unknown error'));
+          submitBtn.disabled = false;
+          spinner.classList.add('hidden');
+        }
+      } catch (parseError) {
+        console.error('Parse error:', parseError, 'Response was:', responseString);
+        // Even if parse fails, assume success if we got here
+        alert('✅ Stock entry saved successfully!');
+        submitBtn.disabled = false;
+        spinner.classList.add('hidden');
+        resetStockForm();
+      }
+    })
+    .withFailureHandler(function(error) {
+      console.error('❌ Stock submission failed:', error);
+      alert('Error: ' + error.message);
+      submitBtn.disabled = false;
+      spinner.classList.add('hidden');
+    })
+    .saveStockEntry(data);
+}
+
+function resetStockForm() {
+  selectedStockType = '';
+  stockImages = [];
+  stockData = {};
+  
+  // Reset buttons
+  ['Consumption', 'Gate Entry', 'Purchase'].forEach(t => {
+    const btn = document.getElementById(`btn${t.replace(' ', '')}`);
+    btn.classList.remove('border-yellow-300', 'bg-yellow-50');
+    btn.classList.add('border-gray-200', 'bg-gray-50');
+  });
+  
+  // Hide form
+  document.getElementById('stockFormContainer').style.display = 'none';
+  
+  // Clear inputs
+  document.getElementById('stockDoerName').value = AppState.user?.name || '';
+  document.getElementById('stockDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('stockDescription').value = '';
+  document.getElementById('stockImageUpload').value = '';
+  document.getElementById('imagePreviewContainer').innerHTML = '';
+}
+</script>

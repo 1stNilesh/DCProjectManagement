@@ -1,0 +1,1040 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design Consortia - Supervisor Portal</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom Colors -->
+  <style>
+    :root {
+      --primary-yellow: #FFD700;
+      --dark-yellow: #FFC107;
+      --light-yellow: #FFF9C4;
+      --dark-bg: #1F2937;
+    }
+    
+    .bg-primary-yellow { background-color: var(--primary-yellow); }
+    .text-primary-yellow { color: var(--primary-yellow); }
+    .border-primary-yellow { border-color: var(--primary-yellow); }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #FFD700; }
+    ::-webkit-scrollbar-thumb:hover { background: #FFC107; }
+    
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .fade-in { animation: fadeIn 0.3s ease-out; }
+
+    /* Add to existing styles */
+    .task-row {
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    select[multiple] {
+      min-height: 80px;
+      background-image: none !important;
+    }
+
+    /* Add scrollbar styling for multi-select */
+    select[multiple]::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    select[multiple]::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+
+    select[multiple]::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 4px;
+    }
+
+    select[multiple]::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+  </style>
+  
+  <?!= include('components/sidebar'); ?>
+</head>
+<body class="bg-gray-50">
+  
+  <!-- Loading Screen -->
+  <div id="loadingScreen" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center">
+    <div class="w-16 h-16 border-4 border-primary-yellow border-t-transparent rounded-full animate-spin mb-4"></div>
+    <p class="text-gray-600">Loading Application...</p>
+  </div>
+  
+  <!-- Main Container -->
+  <div class="min-h-screen flex" style="display: none;" id="appContainer">
+    
+    <!-- Sidebar -->
+    <div id="sidebar" class="w-64 bg-gray-900 text-white min-h-screen">
+      <!-- Logo Section -->
+      <div class="p-4 border-b border-gray-800">
+        <div class="flex items-center space-x-3">
+          <img id="companyLogo" src="" alt="Logo" class="w-10 h-10 rounded-lg"
+            onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjRkZEMDAwIiByeD0iOCIvPgo8dGV4dCB4PSIyMCIgeT0iMjIiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9ImJvbGQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMwMDAwMDAiPkRDPC90ZXh0Pgo8L3N2Zz4K'">
+          <div>
+            <h1 class="font-bold text-lg">Design Consortia</h1>
+            <p class="text-xs text-gray-400">Supervisor Portal</p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- User Profile -->
+      <div class="p-4 border-b border-gray-800 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-primary-yellow rounded-full flex items-center justify-center">
+            <span class="font-bold text-gray-900" id="userInitials">U</span>
+          </div>
+          <div>
+            <p class="font-medium text-sm" id="userName">Loading...</p>
+            <p class="text-xs text-gray-400" id="userRole">Role</p>
+          </div>
+        </div>
+        <button onclick="logout()" class="text-gray-400 hover:text-white p-2">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </div>
+      
+      <!-- Project Selector -->
+      <div class="p-4 border-b border-gray-800">
+        <div class="flex items-center justify-between mb-2">
+          <label class="block text-sm text-gray-400">Current Project</label>
+          <span id="projectCountBadge" class="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded hidden">
+            <span id="projectCount">0</span> projects
+          </span>
+        </div>
+        <select id="projectSelector" class="w-full bg-gray-800 text-white rounded p-2 text-sm transition-all duration-300">
+          <!-- JavaScript will populate -->
+        </select>
+        <div id="projectLoading" class="text-xs text-yellow-400 mt-1 flex items-center">
+          <div class="animate-spin rounded-full h-3 w-3 border-b-2 border-yellow-400 mr-2"></div>
+          Loading projects...
+        </div>
+        <div id="projectError" class="text-xs text-red-400 mt-1 hidden"></div>
+      </div>
+      
+      <!-- Navigation Menu -->
+      <nav class="p-4">
+        <ul class="space-y-2">
+          <li>
+            <a href="#" onclick="showView('dashboard')" class="nav-link active" id="nav-dashboard">
+              <i class="fas fa-home w-5"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="showView('manpower')" class="nav-link" id="nav-manpower">
+              <i class="fas fa-users w-5"></i>
+              <span>Daily Manpower</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="showView('workupdate')" class="nav-link" id="nav-workupdate">
+              <i class="fas fa-hard-hat w-5"></i>
+              <span>Work Update</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="showView('stock')" class="nav-link" id="nav-stock">
+              <i class="fas fa-boxes w-5"></i>
+              <span>Stock Entry</span>
+            </a>
+          </li>
+           <!-- ADD MOM MENU ITEM -->
+          <li>
+            <a href="#" onclick="showView('mom')" class="nav-link" id="nav-mom">
+              <i class="fas fa-file-contract w-5"></i>
+              <span>Meeting Minutes</span>
+            </a>
+          </li>
+          <!-- ADD Project Schdule MENU ITEM -->
+          <li>
+            <a href="#" onclick="showView('myprojects')" class="flex items-center space-x-3 text-gray-700 hover:text-blue-600 transition-colors group p-3 rounded-lg hover:bg-blue-50">
+              <i class="fas fa-project-diagram text-gray-400 group-hover:text-blue-600 w-5"></i>
+              <span>My Projects</span>
+            </a>
+          </li>
+          <!-- Admin Only -->
+          <li class="admin-only hidden">
+            <a href="#" onclick="showView('admin')" class="nav-link" id="nav-admin">
+              <i class="fas fa-cog w-5"></i>
+              <span>Admin Panel</span>
+            </a>
+          </li>
+          <li class="admin-only hidden">
+            <a href="#" onclick="showView('reports')" class="nav-link" id="nav-reports">
+              <i class="fas fa-chart-bar w-5"></i>
+              <span>Reports</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="flex-1 overflow-auto">
+      <!-- Header -->
+      <header class="bg-white shadow-sm border-b p-4">
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="text-xl font-bold text-gray-800" id="pageTitle">Dashboard</h2>
+            <p class="text-sm text-gray-600" id="pageSubtitle">Welcome back</p>
+          </div>
+          <div class="flex items-center space-x-4">
+            <div class="relative">
+              <i class="fas fa-bell text-gray-600 text-xl cursor-pointer"></i>
+              <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+            </div>
+            <div class="text-sm text-gray-600">
+              <span id="currentDate">Loading...</span>
+            </div>
+          </div>
+        </div>
+      </header>
+      
+      <!-- View Container -->
+      <main class="p-6">
+        <div id="viewContainer">
+          <!-- Views will be loaded here dynamically -->
+        </div>
+      </main>
+    </div>
+  </div>
+  
+  <!-- Include View Templates -->
+  <?!= include('views/login-view'); ?>
+  <?!= include('views/dashboard-view'); ?>
+  <?!= include('views/manpower-view'); ?>
+  <?!= include('views/workupdate-view'); ?>
+  <?!= include('views/stock-view'); ?>
+  <?!= include('views/mom-view'); ?>
+  <?!= include('views/schedule-view'); ?>
+  <?!= include('views/myprojects-view'); ?>
+  <?!= include('views/admin-view'); ?>
+    
+
+  <!-- Main JavaScript -->
+  <script>
+    // Application State
+    const AppState = {
+      user: null,
+      currentProject: null,
+      currentView: 'dashboard',
+      projects: []
+    };
+    
+    // Global manpower variables
+    window.allLabourTypes = [];
+    window.selectedLabours = {};
+    window.selectedLabourNames = [];
+
+    function initApp() {
+      console.log('=== APP INITIALIZATION START ===');
+      
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('reset')) {
+        sessionStorage.removeItem('dc_user');
+        window.location.search = '';
+        return;
+      }
+      
+      const userJson = sessionStorage.getItem('dc_user');
+      
+      if (!userJson) {
+        console.log('No user session found, showing login');
+        showLogin();
+        return;
+      }
+      
+      try {
+        AppState.user = JSON.parse(userJson);
+        console.log('User loaded:', AppState.user.userId, 'Role:', AppState.user.role);
+        
+        if (!AppState.user.userId || !AppState.user.name || !AppState.user.role) {
+          console.error('Invalid user data in session');
+          sessionStorage.removeItem('dc_user');
+          showLogin();
+          return;
+        }
+        
+        showApp();
+        
+      } catch (error) {
+        console.error('Error parsing user data:', error);
+        sessionStorage.removeItem('dc_user');
+        showLogin();
+      }
+    }
+
+    function showApp() {
+      console.log('Showing main app for:', AppState.user.name);
+      
+      document.getElementById('loadingScreen').style.display = 'none';
+      document.getElementById('appContainer').style.display = 'flex';
+      document.getElementById('loginView').style.display = 'none';
+      
+      document.getElementById('userName').textContent = AppState.user.name;
+      document.getElementById('userRole').textContent = AppState.user.role.toUpperCase();
+      document.getElementById('userInitials').textContent = AppState.user.name.charAt(0).toUpperCase();
+      
+      loadUserProjects();
+      showView('dashboard');
+    }
+
+    function loadCompanyLogo() {
+      const logoUrl = 'https://drive.google.com/file/d/1dWzOO85PW6fxnkhhy1d-S3xk4CddCxse/view?usp=drive_link';
+      document.getElementById('companyLogo').src = logoUrl;
+    }
+    
+    function showLogin() {
+      document.getElementById('loadingScreen').style.display = 'none';
+      document.getElementById('appContainer').style.display = 'none';
+      document.getElementById('loginView').style.display = 'block';
+    }
+    
+    function updateUIForRole() {
+      const adminElements = document.querySelectorAll('.admin-only');
+      
+      if (AppState.user.role === 'admin' || AppState.user.role === 'manager') {
+        adminElements.forEach(el => el.classList.remove('hidden'));
+      } else {
+        adminElements.forEach(el => el.classList.add('hidden'));
+      }
+    }
+    
+    function loadUserProjects() {
+      console.log('🚀 Loading projects for user:', AppState.user.name);
+      
+      if (AppState.user.projects && AppState.user.projects.length > 0) {
+        console.log('Projects already in AppState:', AppState.user.projects.length);
+        updateProjectSelector(AppState.user.projects);
+        return;
+      }
+      
+      google.script.run
+        .withSuccessHandler(function(projects) {
+          console.log('📦 Projects received from server:', projects);
+          
+          if (!projects || projects.length === 0) {
+            console.warn('⚠️ No projects returned from server');
+            updateProjectSelector([]);
+            return;
+          }
+          
+          AppState.user.projects = projects;
+          AppState.projects = projects;
+          
+          updateProjectSelector(projects);
+        })
+        .withFailureHandler(function(error) {
+          console.error('❌ Error loading projects:', error);
+          document.getElementById('projectSelector').innerHTML = '<option value="">Error loading projects</option>';
+        })
+        .getAssignedProjects(AppState.user.name);
+    }
+
+    function updateProjectSelector(projects) {
+      const selector = document.getElementById('projectSelector');
+      const loadingDiv = document.getElementById('projectLoading');
+      const errorDiv = document.getElementById('projectError');
+      const countBadge = document.getElementById('projectCountBadge');
+      const projectCount = document.getElementById('projectCount');
+      
+      if (!selector) {
+        console.error('❌ projectSelector element not found!');
+        return;
+      }
+      
+      loadingDiv.classList.add('hidden');
+      errorDiv.classList.add('hidden');
+      selector.innerHTML = '';
+      
+      if (!projects || projects.length === 0) {
+        console.log('📭 No projects available');
+        selector.innerHTML = '<option value="">No projects assigned</option>';
+        selector.disabled = true;
+        countBadge.classList.add('hidden');
+        return;
+      }
+      
+      console.log(`📊 Displaying ${projects.length} projects`);
+      
+      projectCount.textContent = projects.length;
+      countBadge.classList.remove('hidden');
+      
+      const defaultOption = document.createElement('option');
+      defaultOption.value = "";
+      defaultOption.textContent = "Select a project...";
+      defaultOption.disabled = true;
+      defaultOption.selected = true;
+      selector.appendChild(defaultOption);
+      
+      projects.forEach((project, index) => {
+        const option = document.createElement('option');
+        option.value = project.id || `project-${index}`;
+        
+        let displayText = '';
+        if (project.clientName && project.siteAddress) {
+          displayText = `${project.clientName} - ${project.siteAddress}`;
+        } else if (project.clientName) {
+          displayText = project.clientName;
+        } else if (project.siteAddress) {
+          displayText = project.siteAddress;
+        } else {
+          displayText = `Project ${index + 1}`;
+        }
+        
+        if (displayText.length > 50) {
+          displayText = displayText.substring(0, 47) + '...';
+        }
+        
+        option.textContent = displayText;
+        option.title = `${project.clientName || ''} | ${project.siteAddress || ''} | ${project.type || ''}`;
+        option.setAttribute('data-project-index', index);
+        selector.appendChild(option);
+      });
+      
+      selector.disabled = false;
+      
+      if (projects.length > 0 && selector.options.length > 1) {
+        selector.selectedIndex = 1;
+        const selectedProject = projects[0];
+        AppState.currentProject = selectedProject;
+        
+        console.log('✅ Auto-selected project:', selectedProject.clientName);
+        
+        setTimeout(() => {
+          selector.dispatchEvent(new Event('change'));
+        }, 100);
+      }
+    }
+    
+    function showView(viewName) {
+      AppState.currentView = viewName;
+      
+      // Remove active class from all nav links
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+      });
+      
+      // Only set active if the nav item exists
+      const navItem = document.getElementById(`nav-${viewName}`);
+      if (navItem) {
+        navItem.classList.add('active');
+      }
+      
+      loadViewContent(viewName);
+      
+      const titles = {
+        dashboard: 'Dashboard',
+        manpower: 'Daily Manpower',
+        workupdate: 'Work Update',
+        stock: 'Stock Entry',
+        mom: 'Meeting Minutes', 
+        schedule: 'Add Schedule',
+        myprojects: 'Project Schedule',  // NEW Project Schedule
+        admin: 'Admin Panel',
+        reports: 'Reports'
+      };
+      
+      document.getElementById('pageTitle').textContent = titles[viewName] || 'Dashboard';
+      document.title = `${titles[viewName]} - Design Consortia`;
+    }
+    
+    function loadViewContent(viewName) {
+      const container = document.getElementById('viewContainer');
+      container.innerHTML = '';
+      container.classList.add('fade-in');
+      
+      setTimeout(() => {
+        const viewElement = document.getElementById(`${viewName}View`);
+        if (viewElement) {
+          const clone = viewElement.cloneNode(true);
+          clone.style.display = 'block';
+          container.appendChild(clone);
+        }
+        
+        switch(viewName) {
+          case 'dashboard':
+            if (typeof loadDashboardData === 'function') loadDashboardData();
+            break;
+          case 'manpower':
+            if (typeof initManpowerView === 'function') initManpowerView();
+            setupManpowerEventListeners();
+            break;
+          case 'workupdate':
+            if (typeof initWorkUpdateView === 'function') initWorkUpdateView();
+            setupWorkUpdateEventListeners(); // ADD THIS LINE
+            break;
+          case 'stock':
+            if (typeof initStockView === 'function') initStockView();
+            break;
+          case 'mom':
+            if (typeof initMOMView === 'function') initMOMView();
+            setupMOMEventListeners();
+            break;
+          case 'schedule':
+            if (typeof initScheduleView === 'function') initScheduleView();
+            setupScheduleEventListeners();
+            break;
+          case 'myprojects':  // NEW CASE
+            if (typeof initProjectScheduleView === 'function') initProjectScheduleView();
+            //setupMyProjectsEventListeners();
+            break;
+          case 'admin':
+            if (typeof loadAdminData === 'function') loadAdminData();
+            break;
+        }
+      }, 10);
+    }
+    
+    function updateDate() {
+      const now = new Date();
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+    }
+    
+    function logout() {
+      sessionStorage.removeItem('dc_user');
+      window.location.reload();
+    }
+    
+    // MANPOWER GLOBAL FUNCTIONS
+    function showAllLabourTypes() {
+      console.log('Showing all labour types');
+      const modal = document.getElementById('allLabourModal');
+      if (!modal) {
+        console.error('allLabourModal element not found');
+        return;
+      }
+      
+      if (window.allLabourTypes.length === 0) {
+        console.log('Labour types not loaded yet, loading...');
+        loadLabourTypesForModal();
+        return;
+      }
+      
+      populateLabourModal();
+      modal.classList.remove('hidden');
+    }
+
+    function loadLabourTypesForModal() {
+      console.log('Loading labour types for modal...');
+      
+      google.script.run
+        .withSuccessHandler(function(types) {
+          console.log('Labour types loaded for modal:', types);
+          
+          if (!types || !Array.isArray(types)) {
+            console.error('Invalid labour types:', types);
+            window.allLabourTypes = [];
+          } else {
+            window.allLabourTypes = [...new Set(types
+              .filter(item => item && item.toString().trim() !== '')
+              .map(item => item.toString().trim())
+            )];
+            console.log(`Loaded ${window.allLabourTypes.length} unique labour types`);
+          }
+          
+          populateLabourModal();
+          const modal = document.getElementById('allLabourModal');
+          if (modal) {
+            modal.classList.remove('hidden');
+          }
+        })
+        .withFailureHandler(function(error) {
+          console.error('Error loading labour types:', error);
+          window.allLabourTypes = ['Mason', 'Labour', 'Electrician', 'Carpenter', 'Plumber', 'Painter'];
+          populateLabourModal();
+          const modal = document.getElementById('allLabourModal');
+          if (modal) {
+            modal.classList.remove('hidden');
+          }
+        })
+        .getLabourTypes();
+    }
+
+    function populateLabourModal() {
+      const listContainer = document.getElementById('allLabourList');
+      const countSpan = document.getElementById('labourCount');
+      
+      if (!listContainer || !countSpan) {
+        console.error('Modal elements not found');
+        return;
+      }
+      
+      listContainer.innerHTML = '';
+      
+      if (window.allLabourTypes.length === 0) {
+        listContainer.innerHTML = `
+          <div class="col-span-3 text-center py-8 text-gray-500">
+            <p>No labour types found</p>
+          </div>
+        `;
+        countSpan.textContent = '0 items';
+        return;
+      }
+      
+      window.allLabourTypes.forEach((labour, index) => {
+        const isSelected = window.selectedLabourNames.includes(labour);
+        
+        const item = document.createElement('div');
+        item.className = `p-3 border rounded-lg cursor-pointer transition ${isSelected ? 'bg-yellow-50 border-yellow-300' : 'bg-white border-gray-200 hover:border-yellow-200'}`;
+        item.innerHTML = `
+          <div class="flex items-center">
+            <input type="checkbox" 
+                  id="labour-modal-${index}" 
+                  value="${labour.replace(/"/g, '&quot;')}"
+                  ${isSelected ? 'checked' : ''}
+                  class="labour-checkbox mr-3 h-4 w-4 text-yellow-600 rounded focus:ring-yellow-500">
+            <label for="labour-modal-${index}" class="cursor-pointer flex-1">
+              <span class="font-medium text-gray-800">${labour}</span>
+            </label>
+          </div>
+        `;
+        
+        listContainer.appendChild(item);
+      });
+      
+      countSpan.textContent = `${window.allLabourTypes.length} items`;
+      updateModalSelectedCount();
+    }
+
+    function filterLabourTypes() {
+      const searchTerm = document.getElementById('labourSearch').value.toLowerCase();
+      const items = document.querySelectorAll('#allLabourList > div');
+      
+      items.forEach(item => {
+        const label = item.querySelector('label span');
+        if (label) {
+          const labelText = label.textContent.toLowerCase();
+          item.style.display = labelText.includes(searchTerm) ? 'block' : 'none';
+        }
+      });
+    }
+
+    function updateModalSelectedCount() {
+      const selected = document.querySelectorAll('#allLabourList input[type="checkbox"]:checked').length;
+      const countElement = document.getElementById('modalSelectedCount');
+      if (countElement) {
+        countElement.textContent = selected;
+      }
+    }
+
+    function addSelectedLabours() {
+      const checkboxes = document.querySelectorAll('#allLabourList input[type="checkbox"]:checked');
+      
+      checkboxes.forEach(checkbox => {
+        const labourName = checkbox.value;
+        
+        if (!window.selectedLabourNames.includes(labourName)) {
+          window.selectedLabourNames.push(labourName);
+          window.selectedLabours[labourName] = {
+            count: 0,
+            shift: 'Full Day'
+          };
+        }
+      });
+      
+      document.getElementById('allLabourModal').classList.add('hidden');
+      
+      if (typeof renderSelectedLabours === 'function') {
+        renderSelectedLabours();
+      }
+      if (typeof updateSelectedCount === 'function') {
+        updateSelectedCount();
+      }
+    }
+
+    function quickAddLabour(labourName) {
+      if (!window.selectedLabourNames.includes(labourName)) {
+        window.selectedLabourNames.push(labourName);
+        window.selectedLabours[labourName] = {
+          count: 0,
+          shift: 'Full Day'
+        };
+        
+        if (typeof renderSelectedLabours === 'function') {
+          renderSelectedLabours();
+        }
+        if (typeof updateSelectedCount === 'function') {
+          updateSelectedCount();
+        }
+      }
+    }
+
+    function updateSelectedCount() {
+      const count = window.selectedLabourNames ? window.selectedLabourNames.length : 0;
+      const totalWorkers = window.selectedLabours ? Object.values(window.selectedLabours).reduce((sum, labour) => sum + (labour.count || 0), 0) : 0;
+      
+      const countElement = document.getElementById('selectedCount');
+      if (countElement) {
+        countElement.textContent = `${count} labour type(s) selected • ${totalWorkers} total workers`;
+      }
+    }
+
+    function updateTotalCount() {
+      let total = 0;
+      if (window.selectedLabours) {
+        for (const labourName in window.selectedLabours) {
+          total += window.selectedLabours[labourName].count || 0;
+        }
+      }
+      
+      const totalElement = document.getElementById('totalLabourCount');
+      if (totalElement) {
+        totalElement.textContent = total;
+      }
+    }
+
+    function setupManpowerEventListeners() {
+      // Browse All button
+      const browseAllBtn = document.getElementById('browseAllBtn');
+      if (browseAllBtn) {
+        browseAllBtn.addEventListener('click', showAllLabourTypes);
+      }
+      
+      // Add Custom button
+      const addCustomBtn = document.getElementById('addCustomBtn');
+      if (addCustomBtn) {
+        addCustomBtn.addEventListener('click', function() {
+          document.getElementById('customLabourModal').classList.remove('hidden');
+        });
+      }
+      
+      // Quick add buttons
+      document.querySelectorAll('.quick-add-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const labourName = this.getAttribute('data-labour');
+          quickAddLabour(labourName);
+        });
+      });
+      
+      // Submit button
+      const submitBtn = document.getElementById('submitManpowerBtn');
+      if (submitBtn) {
+        submitBtn.addEventListener('click', function() {
+          if (typeof submitManpower === 'function') {
+            submitManpower();
+          }
+        });
+      }
+      
+      // Modal event listeners
+      const closeModalXBtn = document.getElementById('closeModalXBtn');
+      if (closeModalXBtn) {
+        closeModalXBtn.addEventListener('click', function() {
+          document.getElementById('allLabourModal').classList.add('hidden');
+        });
+      }
+      
+      const cancelModalBtn = document.getElementById('cancelModalBtn');
+      if (cancelModalBtn) {
+        cancelModalBtn.addEventListener('click', function() {
+          document.getElementById('allLabourModal').classList.add('hidden');
+        });
+      }
+
+      // Machinery submit button
+      const submitMachineryBtn = document.getElementById('submitMachineryBtn');
+      if (submitMachineryBtn) {
+        submitMachineryBtn.addEventListener('click', function() {
+          if (typeof submitMachineryOnly === 'function') {
+            submitMachineryOnly();
+          } else {
+            console.error('submitMachineryOnly function not found');
+            alert('Error: Machinery submission function not available');
+          }
+        });
+      }
+      
+      const addSelectedBtn = document.getElementById('addSelectedBtn');
+      if (addSelectedBtn) {
+        addSelectedBtn.addEventListener('click', addSelectedLabours);
+      }
+      
+      // Labour search
+      const labourSearch = document.getElementById('labourSearch');
+      if (labourSearch) {
+        labourSearch.addEventListener('input', filterLabourTypes);
+      }
+      
+      // Checkbox change events
+      setTimeout(() => {
+        document.querySelectorAll('.labour-checkbox').forEach(checkbox => {
+          checkbox.addEventListener('change', updateModalSelectedCount);
+        });
+      }, 500);
+      
+      // Custom modal buttons
+      const cancelCustomBtn = document.getElementById('cancelCustomBtn');
+      if (cancelCustomBtn) {
+        cancelCustomBtn.addEventListener('click', function() {
+          document.getElementById('customLabourModal').classList.add('hidden');
+          document.getElementById('customLabourName').value = '';
+          document.getElementById('customLabourCount').value = '0';
+          document.getElementById('customLabourShift').value = 'Full Day';
+        });
+      }
+
+      const addMachineryBtn = document.getElementById('addMachineryBtn');
+      if (addMachineryBtn) {
+        addMachineryBtn.addEventListener('click', function() {
+          if (typeof showMachineryModal === 'function') {
+            showMachineryModal();
+          }
+        });
+      }
+      
+      // Machinery modal buttons
+      const closeMachineryModalBtn = document.getElementById('closeMachineryModalBtn');
+      if (closeMachineryModalBtn) {
+        closeMachineryModalBtn.addEventListener('click', function() {
+          document.getElementById('machineryModal').classList.add('hidden');
+        });
+      }
+      
+      const cancelMachineryBtn = document.getElementById('cancelMachineryBtn');
+      if (cancelMachineryBtn) {
+        cancelMachineryBtn.addEventListener('click', function() {
+          document.getElementById('machineryModal').classList.add('hidden');
+        });
+      }
+      
+      const saveMachineryBtn = document.getElementById('saveMachineryBtn');
+      if (saveMachineryBtn) {
+        saveMachineryBtn.addEventListener('click', function() {
+          if (typeof addMachineryItem === 'function') {
+            addMachineryItem();
+          }
+        });
+      }
+      
+      const refreshMachineryBtn = document.getElementById('refreshMachineryBtn');
+      if (refreshMachineryBtn) {
+        refreshMachineryBtn.addEventListener('click', function() {
+          if (typeof loadMachineryTypes === 'function') {
+            loadMachineryTypes();
+          }
+        });
+      }
+    }
+
+    function setupMOMEventListeners() {
+      console.log('Setting up MOM event listeners');
+      
+      // Add Attendee button
+      const addAttendeeBtn = document.getElementById('addAttendeeBtn');
+      if (addAttendeeBtn) {
+        addAttendeeBtn.addEventListener('click', function() {
+          if (typeof addAttendeeRow === 'function') {
+            addAttendeeRow();
+          }
+        });
+      }
+      
+      // Add Agenda button
+      const addAgendaBtn = document.getElementById('addAgendaBtn');
+      if (addAgendaBtn) {
+        addAgendaBtn.addEventListener('click', function() {
+          if (typeof addAgendaRow === 'function') {
+            addAgendaRow();
+          }
+        });
+      }
+      
+      // Submit MOM button
+      const submitMOMBtn = document.getElementById('submitMOMBtn');
+      if (submitMOMBtn) {
+        submitMOMBtn.addEventListener('click', function() {
+          if (typeof submitMOM === 'function') {
+            submitMOM();
+          }
+        });
+      }
+      
+      // Set today's date as default
+      const today = new Date().toISOString().split('T')[0];
+      const meetingDate = document.getElementById('meetingDate');
+      if (meetingDate && !meetingDate.value) {
+        meetingDate.value = today;
+      }
+      
+      // Set current time as default
+      const now = new Date();
+      const currentTime = now.getHours().toString().padStart(2, '0') + ':' + 
+                          now.getMinutes().toString().padStart(2, '0');
+      const meetingTime = document.getElementById('meetingTime');
+      if (meetingTime && !meetingTime.value) {
+        meetingTime.value = currentTime;
+      }
+    }
+
+    function setupScheduleEventListeners() {
+      console.log('Setting up Schedule event listeners');
+      
+      // Add Task button
+      const addTaskBtn = document.getElementById('addTaskBtn');
+      if (addTaskBtn) {
+        addTaskBtn.addEventListener('click', function() {
+          if (typeof addTaskRow === 'function') {
+            addTaskRow();
+          }
+        });
+      }
+      
+      // Set Tomorrow button
+      const setTomorrowBtn = document.getElementById('setTomorrowBtn');
+      if (setTomorrowBtn) {
+        setTomorrowBtn.addEventListener('click', function() {
+          if (typeof setTomorrowDate === 'function') {
+            setTomorrowDate();
+          }
+        });
+      }
+      
+      // Submit Schedule button
+      const submitScheduleBtn = document.getElementById('submitScheduleBtn');
+      if (submitScheduleBtn) {
+        submitScheduleBtn.addEventListener('click', function() {
+          if (typeof submitSchedule === 'function') {
+            submitSchedule();
+          }
+        });
+      }
+      // Date change listener
+      const scheduleDateInput = document.getElementById('scheduleDate');
+      if (scheduleDateInput) {
+        scheduleDateInput.addEventListener('change', function() {
+          if (typeof updateScheduleSummary === 'function') {
+            updateScheduleSummary();
+          }
+        });
+      }
+    }
+
+    function setupWorkUpdateEventListeners() {
+      console.log('Setting up Work Update event listeners');
+      
+      // Add Schedule button
+      const addScheduleBtn = document.getElementById('addScheduleBtn');
+      console.log('Add Schedule button found:', !!addScheduleBtn);
+      
+      if (addScheduleBtn) {
+        console.log('Adding click listener to Add Schedule button');
+        addScheduleBtn.addEventListener('click', function() {
+          console.log('Add Schedule button clicked!');
+          // Navigate to schedule view
+          showView('schedule');
+        });
+      } else {
+        console.error('Add Schedule button NOT FOUND!');
+        console.log('Current viewContainer HTML:', document.getElementById('viewContainer')?.innerHTML?.substring(0, 500));
+      }
+    }
+      
+      const saveCustomBtn = document.getElementById('saveCustomBtn');
+      if (saveCustomBtn) {
+        saveCustomBtn.addEventListener('click', function() {
+          const name = document.getElementById('customLabourName').value.trim();
+          const count = parseInt(document.getElementById('customLabourCount').value) || 0;
+          const shift = document.getElementById('customLabourShift').value;
+          
+          if (!name) {
+            alert('⚠️ Please enter a labour type name');
+            return;
+          }
+          
+          console.log(`Adding custom labour: ${name}, Count: ${count}, Shift: ${shift}`);
+          
+          if (!window.selectedLabourNames.includes(name)) {
+            window.selectedLabourNames.push(name);
+          }
+          
+          window.selectedLabours[name] = { count: count, shift: shift };
+          
+          document.getElementById('customLabourModal').classList.add('hidden');
+          document.getElementById('customLabourName').value = '';
+          document.getElementById('customLabourCount').value = '0';
+          document.getElementById('customLabourShift').value = 'Full Day';
+          
+          if (typeof renderSelectedLabours === 'function') {
+            renderSelectedLabours();
+          }
+          if (typeof updateSelectedCount === 'function') {
+            updateSelectedCount();
+          }
+        });
+      }
+
+    // Initialize when page loads
+    window.addEventListener('DOMContentLoaded', function() {
+      initApp();
+      updateDate();
+      loadCompanyLogo();
+    });
+  </script>
+
+  <!-- Debug Panel -->
+  <div id="debugPanel" style="position: fixed; bottom: 10px; right: 10px; z-index: 9999; display: none;">
+    <button onclick="toggleDebug()" style="background: #FFD700; color: #000; padding: 5px 10px; border: none; border-radius: 5px;">
+      Debug
+    </button>
+    <div id="debugContent" style="display: none; background: white; border: 1px solid #ccc; padding: 10px; margin-top: 5px; max-height: 300px; overflow-y: auto; width: 300px;">
+      <h4>Debug Info</h4>
+      <pre id="debugInfo"></pre>
+    </div>
+  </div>
+
+  <script>
+  function toggleDebug() {
+    const content = document.getElementById('debugContent');
+    content.style.display = content.style.display === 'none' ? 'block' : 'none';
+    if (content.style.display === 'block') {
+      loadDebugInfo();
+    }
+  }
+
+  function loadDebugInfo() {
+    const debugInfo = document.getElementById('debugInfo');
+    debugInfo.textContent = JSON.stringify({
+      appState: AppState,
+      sessionUser: sessionStorage.getItem('dc_user'),
+      currentView: AppState.currentView,
+      currentProject: AppState.currentProject,
+      projects: AppState.projects,
+      labourData: {
+        allLabourTypes: window.allLabourTypes,
+        selectedLabours: window.selectedLabours,
+        selectedLabourNames: window.selectedLabourNames
+      }
+    }, null, 2);
+  }
+
+  if (window.location.href.includes('script.google.com')) {
+    document.getElementById('debugPanel').style.display = 'block';
+  }
+  </script>
+</body>
+</html>

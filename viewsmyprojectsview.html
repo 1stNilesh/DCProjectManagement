@@ -1,0 +1,2141 @@
+<!---views/myprojects-view--->
+
+<div id="myprojectsView" style="display: none;">
+  <div class="p-6">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-800">My Projects</h1>
+      <p class="text-gray-600 mt-2">Manage project registrations and create detailed timelines</p>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="bg-white rounded-xl shadow p-6 border-l-4 border-blue-500">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Total Projects</p>
+            <p class="text-2xl font-bold text-gray-800" id="total-projects">0</p>
+          </div>
+          <i class="fas fa-folder text-blue-500 text-2xl"></i>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-xl shadow p-6 border-l-4 border-green-500">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Active Projects</p>
+            <p class="text-2xl font-bold text-gray-800" id="active-projects">0</p>
+          </div>
+          <i class="fas fa-chart-line text-green-500 text-2xl"></i>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-xl shadow p-6 border-l-4 border-purple-500">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Timelines Created</p>
+            <p class="text-2xl font-bold text-gray-800" id="timelines-count">0</p>
+          </div>
+          <i class="fas fa-calendar-alt text-purple-500 text-2xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Action Cards -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+      <!-- Add New Project Card -->
+      <div class="bg-white rounded-xl shadow-lg p-8 hover:shadow-xl transition-shadow duration-300">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h2 class="text-2xl font-bold text-gray-800">Add New Project</h2>
+            <p class="text-gray-600 mt-2">Register a new project with basic information</p>
+          </div>
+          <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
+            <i class="fas fa-plus-circle text-blue-600 text-3xl"></i>
+          </div>
+        </div>
+        <p class="text-gray-700 mb-6">Create a new project entry with client details, address, drawings, and supervisor assignment.</p>
+        <button onclick="showNewProjectForm()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-300 flex items-center justify-center space-x-2">
+          <i class="fas fa-plus"></i>
+          <span>Add New Project</span>
+        </button>
+      </div>
+
+      <!-- Create Timeline Card -->
+      <div class="bg-white rounded-xl shadow-lg p-8 hover:shadow-xl transition-shadow duration-300">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h2 class="text-2xl font-bold text-gray-800">Create Timeline</h2>
+            <p class="text-gray-600 mt-2">Build detailed schedule for existing projects</p>
+          </div>
+          <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+            <i class="fas fa-calendar-plus text-green-600 text-3xl"></i>
+          </div>
+        </div>
+        <p class="text-gray-700 mb-6">Create comprehensive project timeline with phases, tasks, dependencies, and resource allocation.</p>
+        <button onclick="showTimelineProjectSelection()" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-300 flex items-center justify-center space-x-2">
+          <i class="fas fa-calendar-alt"></i>
+          <span>Create Timeline</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Recent Projects Table -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold text-gray-800">Recent Projects</h2>
+        <button onclick="loadProjectScheduleView()" class="text-blue-600 hover:text-blue-800 font-medium">
+          <i class="fas fa-list mr-1"></i> View All Schedules
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Project ID</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Client Name</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Address</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Supervisor</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="recent-projects-table" class="bg-white divide-y divide-gray-200">
+            <!-- Projects will be loaded here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="myprojects-modals"></div>
+
+  <!-- Modal Templates (Hidden) -->
+  <div style="display: none;">
+    <!-- New Project Form Template -->
+    <template id="new-project-form-template">
+      <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-full max-w-4xl shadow-lg rounded-xl bg-white">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-2xl font-bold text-gray-800">Add New Project</h3>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+              <i class="fas fa-times text-2xl"></i>
+            </button>
+          </div>
+          
+          <form id="newProjectForm" onsubmit="saveNewProject(event)">
+            <div class="space-y-6">
+              <!-- Project Details -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Auto-generated ID Display -->
+                <div class="col-span-2">
+                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Project ID <span class="text-green-600">(Auto-generated)</span>
+                  </label>
+                  <div id="generated-project-id" class="w-full p-3 bg-gray-50 border border-gray-300 rounded-lg text-gray-700 font-mono font-bold">
+                    Generating DCP...
+                  </div>
+                </div>
+                
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Client Name *</label>
+                  <input type="text" name="clientName" required 
+                         class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number *</label>
+                  <input type="tel" name="phoneNumber" required 
+                         class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <div class="col-span-2">
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Project Address *</label>
+                  <textarea name="projectAddress" rows="2" required 
+                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></textarea>
+                </div>
+                
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Project Type *</label>
+                  <select name="projectType" required 
+                          class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">Select Type</option>
+                    <option value="Commercial">Commercial</option>
+                    <option value="Resident">Resident</option>
+                    <option value="Farm House">Farm House</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Area (Sq Ft) *</label>
+                  <input type="number" name="areaSqFt" required min="1" 
+                         class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Supervisor Name *</label>
+                  <select name="supervisorName" required 
+                          class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" id="supervisor-dropdown">
+                    <option value="">Select Supervisor</option>
+                    <!-- Will be populated dynamically -->
+                  </select>
+                </div>
+                
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Drawings (Optional)</label>
+                  <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg">
+                    <div class="space-y-1 text-center">
+                      <i class="fas fa-cloud-upload-alt text-gray-400 text-3xl mx-auto"></i>
+                      <div class="flex text-sm text-gray-600">
+                        <label class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none">
+                          <span>Upload drawings</span>
+                          <input id="drawingsFile" name="drawingsFile" type="file" class="sr-only" accept=".pdf,.dwg,.dxf,.jpg,.jpeg,.png">
+                        </label>
+                        <p class="pl-1">or drag and drop</p>
+                      </div>
+                      <p class="text-xs text-gray-500">PDF, DWG, DXF, JPG, PNG up to 10MB</p>
+                    </div>
+                  </div>
+                  <div id="drawingsPreview" class="mt-2 hidden">
+                    <p class="text-sm text-green-600"><i class="fas fa-check-circle"></i> File ready for upload</p>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Form Actions -->
+              <div class="flex justify-end space-x-4 pt-6 border-t">
+                <button type="button" onclick="closeModal()" 
+                        class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                  Cancel
+                </button>
+                <button type="submit" 
+                        class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2">
+                  <i class="fas fa-save"></i>
+                  <span>Save Project</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </template>
+
+    <!-- Timeline Project Selection Template -->
+    <!-- Timeline Project Selection Template -->
+    <template id="timeline-project-selection-template">
+      <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-full max-w-6xl shadow-lg rounded-xl bg-white">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-2xl font-bold text-gray-800">Create Timeline - Select Project</h3>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+              <i class="fas fa-times text-2xl"></i>
+            </button>
+          </div>
+          
+          <div class="space-y-6">
+            <!-- Projects Table -->
+            <div class="bg-white rounded-lg border border-gray-200">
+              <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                  <thead class="bg-gray-50">
+                    <tr>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Select</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Project ID</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Client Name</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Address</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Area (Sq Ft)</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Supervisor</th>
+                    </tr>
+                  </thead>
+                  <tbody id="projects-table-body" class="bg-white divide-y divide-gray-200">
+                    <!-- Projects will be loaded here -->
+                    <tr>
+                      <td colspan="7" class="px-4 py-4 text-center text-gray-500">
+                        <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto"></div>
+                        <p class="mt-2">Loading projects...</p>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <!-- Selected Project Preview -->
+            <!-- Project Details Preview -->
+            <div id="project-details-preview" class="hidden bg-gray-50 p-4 rounded-lg mt-4">
+              <h4 class="font-semibold text-gray-800 mb-3">Project Details</h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                <div>
+                  <span class="text-gray-600">Client:</span>
+                  <p id="preview-client" class="font-medium"></p>
+                </div>
+                <div>
+                  <span class="text-gray-600">Address:</span>
+                  <p id="preview-address" class="font-medium truncate"></p>
+                </div>
+                <div>
+                  <span class="text-gray-600">Type:</span>
+                  <p id="preview-type" class="font-medium"></p>
+                </div>
+                <div>
+                  <span class="text-gray-600">Area:</span>
+                  <p id="preview-area" class="font-medium"></p>
+                </div>
+                <div>
+                  <span class="text-gray-600">Phone:</span>
+                  <p id="preview-phone" class="font-medium"></p>
+                </div>
+                <div>
+                  <span class="text-gray-600">Supervisor:</span>
+                  <p id="preview-supervisor" class="font-medium"></p>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Project Start Date -->
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <label class="block text-sm font-medium text-gray-700 mb-2">Project Start Date *</label>
+              <p class="text-sm text-gray-600 mb-2">Note: Start Day will be Day 1, and Project Start Date will be the next day from selected date</p>
+              <input type="date" id="project-start-date" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            
+            <!-- Form Actions -->
+            <div class="flex justify-end space-x-4 pt-6 border-t">
+              <button type="button" onclick="closeModal()" 
+                      class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                Cancel
+              </button>
+              <button type="button" onclick="startTimelineWithSelectedProject()" 
+                      class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
+                      id="continue-timeline-btn" disabled>
+                <i class="fas fa-arrow-right"></i>
+                <span>Continue to Timeline Creation</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- Timeline Creation Form Template -->
+    <template id="timeline-creation-form-template">
+      <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-5 mx-auto p-5 border w-full max-w-7xl shadow-lg rounded-xl bg-white">
+          <div class="flex justify-between items-center mb-6">
+            <div>
+              <h3 class="text-2xl font-bold text-gray-800">Create Project Timeline</h3>
+              <p class="text-gray-600" id="timeline-project-info"></p>
+            </div>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+              <i class="fas fa-times text-2xl"></i>
+            </button>
+          </div>
+          
+          <!-- Progress Steps -->
+          <div class="mb-8">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex-1">
+                <div class="flex items-center">
+                  <div id="step-1" class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">1</div>
+                  <div class="ml-2">
+                    <p class="text-sm font-medium">Select Phases</p>
+                    <p class="text-xs text-gray-500">Choose phases from Labour Data</p>
+                  </div>
+                </div>
+              </div>
+              <div class="flex-1 border-t-2 border-gray-300"></div>
+              <div class="flex-1">
+                <div class="flex items-center justify-center">
+                  <div id="step-2" class="w-8 h-8 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center font-bold">2</div>
+                  <div class="ml-2">
+                    <p class="text-sm font-medium">Add Tasks</p>
+                    <p class="text-xs text-gray-500">Define tasks for each phase</p>
+                  </div>
+                </div>
+              </div>
+              <div class="flex-1 border-t-2 border-gray-300"></div>
+              <div class="flex-1">
+                <div class="flex items-center justify-end">
+                  <div id="step-3" class="w-8 h-8 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center font-bold">3</div>
+                  <div class="ml-2">
+                    <p class="text-sm font-medium">Review & Save</p>
+                    <p class="text-xs text-gray-500">Finalize timeline</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Step 1: Select Phases -->
+          <div id="step1-content" class="space-y-6">
+            <div class="bg-blue-50 p-4 rounded-lg">
+              <div class="flex items-center">
+                <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+                <p class="text-sm text-blue-700">
+                  Select phases from Labour Data. Each phase can have multiple tasks with durations, dependencies, and resources.
+                </p>
+              </div>
+            </div>
+            
+            <!-- Available Phases -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Available Phases *</label>
+              <div id="available-phases" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <!-- Phases will be loaded here -->
+              </div>
+            </div>
+            
+            <!-- Selected Phases -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Selected Phases</label>
+              <div id="selected-phases" class="border border-gray-300 rounded-lg p-4 min-h-[100px]">
+                <p class="text-gray-500 text-center py-4">No phases selected yet</p>
+              </div>
+            </div>
+            
+            <div class="flex justify-end">
+              <button type="button" onclick="nextStep(2)" 
+                      class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                Next: Add Tasks
+              </button>
+            </div>
+          </div>
+          
+          <!-- Step 2: Add Tasks -->
+          <div id="step2-content" class="space-y-6 hidden">
+            <div class="bg-blue-50 p-4 rounded-lg">
+              <div class="flex items-center">
+                <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+                <p class="text-sm text-blue-700">
+                  Add tasks for each selected phase. Set durations, dependencies, and assign resources.
+                </p>
+              </div>
+            </div>
+            
+            <!-- Phases with Tasks -->
+            <div id="phases-tasks-container">
+              <!-- Dynamic content will be added here -->
+            </div>
+            
+            <div class="flex justify-between">
+              <button type="button" onclick="prevStep(1)" 
+                      class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                Back to Phases
+              </button>
+              <button type="button" onclick="nextStep(3)" 
+                      class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                Next: Review & Save
+              </button>
+            </div>
+          </div>
+          
+          <!-- Step 3: Review & Save -->
+          <div id="step3-content" class="space-y-6 hidden">
+            <div class="bg-green-50 p-4 rounded-lg">
+              <div class="flex items-center">
+                <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                <p class="text-sm text-green-700">
+                  Review your timeline. All dates are calculated based on your start date and task durations.
+                </p>
+              </div>
+            </div>
+            
+            <!-- Timeline Summary -->
+            <div class="bg-white border border-gray-200 rounded-lg p-6">
+              <h4 class="font-bold text-lg mb-4">Timeline Summary</h4>
+              <div class="grid grid-cols-2 gap-4 mb-6">
+                <div>
+                  <span class="text-sm text-gray-600">Project:</span>
+                  <p id="summary-project" class="font-medium"></p>
+                </div>
+                <div>
+                  <span class="text-sm text-gray-600">Start Date:</span>
+                  <p id="summary-start-date" class="font-medium"></p>
+                </div>
+                <div>
+                  <span class="text-sm text-gray-600">Total Phases:</span>
+                  <p id="summary-total-phases" class="font-medium"></p>
+                </div>
+                <div>
+                  <span class="text-sm text-gray-600">Total Tasks:</span>
+                  <p id="summary-total-tasks" class="font-medium"></p>
+                </div>
+              </div>
+              
+              <!-- Timeline Table -->
+              <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                  <thead class="bg-gray-50">
+                    <tr>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Phase</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Task Code</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Task</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Duration</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Start Day</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">End Day</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Crew Composition</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Equipment</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Dependencies</th>
+                    </tr>
+                  </thead>
+                  <tbody id="timeline-summary-table" class="bg-white divide-y divide-gray-200">
+                    <!-- Timeline data will be populated here -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <div class="flex justify-between">
+              <button type="button" onclick="prevStep(2)" 
+                      class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                Back to Tasks
+              </button>
+              <button type="button" onclick="saveTimeline()" 
+                      class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2">
+                <i class="fas fa-save"></i>
+                <span>Save Timeline</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+
+
+  </div>
+</div>
+
+<script>
+
+  // Global variables for timeline creation
+let timelineData = {
+  projectId: '',
+  projectDetails: null,
+  startDate: null,
+  selectedPhases: [],
+  tasks: [],
+  currentStep: 1
+};
+
+let labourResources = { crew: [], equipment: [] };
+
+// Global variable to store all projects data
+let allProjectsData = [];
+
+// Show timeline project selection
+async function showTimelineProjectSelection() {
+  console.log('📋 Loading timeline project selection...');
+  
+  // Load modal template
+  const template = document.getElementById('timeline-project-selection-template');
+  const modalContent = template.content.cloneNode(true);
+  document.getElementById('myprojects-modals').innerHTML = '';
+  document.getElementById('myprojects-modals').appendChild(modalContent);
+  
+  // Set default date to tomorrow
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const dateInput = document.getElementById('project-start-date');
+  if (dateInput) {
+    dateInput.value = tomorrow.toISOString().split('T')[0];
+  }
+  
+  // Load ALL projects with details
+  console.log('🔄 Loading all projects with details...');
+  
+  google.script.run
+    .withSuccessHandler(function(projects) {
+      console.log('✅ All projects loaded:', projects.length);
+      
+      const projectSelect = document.getElementById('timeline-project-select');
+      if (!projectSelect) {
+        console.error('Project select element not found');
+        return;
+      }
+      
+      // Clear existing options
+      projectSelect.innerHTML = '<option value="">Select a project...</option>';
+      
+      // Store projects globally for quick access
+      window.allProjects = projects || [];
+      
+      // Add each project to dropdown
+      projects.forEach((project, index) => {
+        const option = document.createElement('option');
+        option.value = index; // Store the INDEX, not the ID
+        option.textContent = `${project.projectId} - ${project.clientName}`;
+        option.title = `${project.clientName} | ${project.projectAddress} | ${project.projectType} | ${project.areaSqFt} sq ft`;
+        projectSelect.appendChild(option);
+      });
+      
+      console.log(`📋 Added ${projects.length} projects to dropdown`);
+      
+      // Setup event listener for project selection
+      projectSelect.addEventListener('change', function() {
+        const selectedIndex = this.value;
+        
+        if (selectedIndex === '') {
+          // Clear if no selection
+          timelineData.projectId = '';
+          timelineData.projectDetails = null;
+          document.getElementById('project-details-preview').classList.add('hidden');
+          return;
+        }
+        
+        // Get the selected project from our stored array
+        const selectedProject = window.allProjects[selectedIndex];
+        
+        if (!selectedProject) {
+          console.error('Selected project not found at index:', selectedIndex);
+          return;
+        }
+        
+        console.log('🎯 Project selected:', selectedProject.projectId);
+        
+        // Store ALL project data in timelineData
+        timelineData.projectId = selectedProject.projectId;
+        timelineData.projectDetails = selectedProject;
+        
+        console.log('📌 All project data stored:', timelineData.projectDetails);
+        
+        // Show project details preview
+        const previewDiv = document.getElementById('project-details-preview');
+        previewDiv.classList.remove('hidden');
+        
+        // Update preview with ALL details
+        document.getElementById('preview-client').textContent = selectedProject.clientName || 'N/A';
+        document.getElementById('preview-address').textContent = selectedProject.projectAddress || 'N/A';
+        document.getElementById('preview-type').textContent = selectedProject.projectType || 'N/A';
+        document.getElementById('preview-area').textContent = (selectedProject.areaSqFt || 'N/A') + ' sq ft';
+        document.getElementById('preview-phone').textContent = selectedProject.phoneNumber || 'N/A';
+        document.getElementById('preview-supervisor').textContent = selectedProject.supervisorName || 'N/A';
+        
+        console.log('✅ Project preview updated');
+      });
+      
+    })
+    .withFailureHandler(function(error) {
+      console.error('❌ Error loading projects:', error);
+      alert('Error loading projects: ' + error.message);
+    })
+    .getAllProjectsWithDetails();
+}
+
+// Load all projects data
+async function loadAllProjectsData() {
+  try {
+    console.log('📋 Loading all projects data...');
+    
+    const projects = await google.script.run
+      .withSuccessHandler(function(projects) {
+        console.log('✅ All projects data loaded:', projects.length, 'projects');
+        allProjectsData = projects; // Store globally
+        populateProjectsTable(projects);
+        return projects;
+      })
+      .withFailureHandler(function(error) {
+        console.error('❌ Error loading projects:', error);
+        document.getElementById('projects-table-body').innerHTML = `
+          <tr>
+            <td colspan="7" class="px-4 py-4 text-center text-red-500">
+              Error loading projects: ${error.message}
+            </td>
+          </tr>
+        `;
+        return [];
+      })
+      .getAllProjectsData(); // We'll create this function next
+    
+  } catch (error) {
+    console.error('Error in loadAllProjectsData:', error);
+  }
+}
+
+// Populate projects table
+function populateProjectsTable(projects) {
+  const tableBody = document.getElementById('projects-table-body');
+  
+  if (!projects || projects.length === 0) {
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="7" class="px-4 py-4 text-center text-gray-500">
+          No projects found. Please add projects first.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  
+  let tableHTML = '';
+  
+  projects.forEach((project, index) => {
+    tableHTML += `
+      <tr class="hover:bg-gray-50 cursor-pointer ${index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}" 
+          onclick="selectProjectForTimeline(${index})"
+          id="project-row-${index}">
+        <td class="px-4 py-4 whitespace-nowrap">
+          <input type="radio" name="project-selection" value="${index}" 
+                 class="h-4 w-4 text-blue-600" 
+                 onchange="selectProjectForTimeline(${index})"
+                 id="project-radio-${index}">
+        </td>
+        <td class="px-4 py-4 whitespace-nowrap">
+          <span class="font-medium text-gray-900">${project.UniqueID || project.projectId || 'N/A'}</span>
+        </td>
+        <td class="px-4 py-4">
+          <div class="text-sm text-gray-900">${project.ClientName || project.clientName || 'N/A'}</div>
+        </td>
+        <td class="px-4 py-4">
+          <div class="text-sm text-gray-900 truncate max-w-xs">${project.ProjectAddress || project.projectAddress || 'N/A'}</div>
+        </td>
+        <td class="px-4 py-4 whitespace-nowrap">
+          <span class="px-2 py-1 text-xs rounded-full ${getTypeBadgeClass(project.Type || project.projectType)}">
+            ${project.Type || project.projectType || 'N/A'}
+          </span>
+        </td>
+        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
+          ${project['Area Sq Ft'] || project.areaSqFt || 'N/A'}
+        </td>
+        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
+          ${project['Supervisor Name'] || project.supervisorName || 'N/A'}
+        </td>
+      </tr>
+    `;
+  });
+  
+  tableBody.innerHTML = tableHTML;
+}
+
+// Select project for timeline
+function selectProjectForTimeline(index) {
+  const project = allProjectsData[index];
+  if (!project) return;
+  
+  // Update radio button
+  document.querySelectorAll('input[name="project-selection"]').forEach(radio => {
+    radio.checked = false;
+  });
+  document.getElementById(`project-radio-${index}`).checked = true;
+  
+  // Update selected row style
+  document.querySelectorAll('#projects-table-body tr').forEach(row => {
+    row.classList.remove('bg-blue-50', 'border-l-4', 'border-blue-500');
+  });
+  document.getElementById(`project-row-${index}`).classList.add('bg-blue-50', 'border-l-4', 'border-blue-500');
+  
+  // Show selected project preview
+  const previewDiv = document.getElementById('selected-project-preview');
+  previewDiv.classList.remove('hidden');
+  
+  // Fill preview data
+  document.getElementById('selected-project-id').textContent = project.UniqueID || project.projectId || 'N/A';
+  document.getElementById('selected-client-name').textContent = project.ClientName || project.clientName || 'N/A';
+  document.getElementById('selected-project-address').textContent = project.ProjectAddress || project.projectAddress || 'N/A';
+  document.getElementById('selected-project-type').textContent = project.Type || project.projectType || 'N/A';
+  document.getElementById('selected-area-sqft').textContent = (project['Area Sq Ft'] || project.areaSqFt || 'N/A') + ' sq ft';
+  
+  // Store selected project in timelineData
+  timelineData.projectId = project.UniqueID || project.projectId;
+  timelineData.projectDetails = project;
+  
+  console.log('✅ Project selected:', timelineData.projectDetails);
+  
+  // Enable continue button
+  document.getElementById('continue-timeline-btn').disabled = false;
+}
+
+// Start timeline with selected project
+function startTimelineWithSelectedProject() {
+  const startDateInput = document.getElementById('project-start-date');
+  
+  console.log('=== STARTING TIMELINE WITH SELECTED PROJECT ===');
+  console.log('Selected project:', timelineData.projectDetails);
+  console.log('Project ID:', timelineData.projectId);
+  
+  if (!timelineData.projectDetails) {
+    alert('Please select a project first');
+    return;
+  }
+  
+  if (!startDateInput || !startDateInput.value) {
+    alert('Please select a start date');
+    return;
+  }
+  
+  // Store start date (add 1 day as per requirements)
+  const startDate = new Date(startDateInput.value);
+  startDate.setDate(startDate.getDate() + 1);
+  timelineData.startDate = startDate;
+  
+  console.log('✅ All data ready:', timelineData);
+  
+  // Close current modal and open timeline creation
+  closeModal();
+  loadTimelineCreationForm();
+}
+
+// Initialize function that will be called from Index.html
+function initMyProjectsView() {
+  console.log('Initializing My Projects view');
+  loadMyProjectsData();
+  setupMyProjectsEventListeners();
+}
+
+function setupMyProjectsEventListeners() {
+  console.log('Setting up My Projects event listeners');
+  
+  // File upload preview - this will only work for elements already in DOM
+  // For modal elements, we'll use setupFilePreview() after cloning
+  
+  // Also add event listener for the drawings file input if it exists
+  const existingFileInput = document.getElementById('drawingsFile');
+  if (existingFileInput) {
+    existingFileInput.addEventListener('change', function(e) {
+      const preview = document.getElementById('drawingsPreview');
+      if (e.target.files.length > 0) {
+        preview.classList.remove('hidden');
+        const fileName = e.target.files[0].name;
+        preview.innerHTML = `
+          <p class="text-sm text-green-600">
+            <i class="fas fa-check-circle"></i> ${fileName} ready for upload
+          </p>
+        `;
+      } else {
+        preview.classList.add('hidden');
+      }
+    });
+  }
+}
+
+// Load initial data
+document.addEventListener('DOMContentLoaded', function() {
+  // This will only run if the view is loaded directly (not through showView)
+  if (document.getElementById('myprojectsView').style.display !== 'none') {
+    loadMyProjectsData();
+  }
+});
+
+async function loadMyProjectsData() {
+  try {
+    const response = await google.script.run.withSuccessHandler(handleProjectsData).getMyProjectsData();
+  } catch (error) {
+    console.error('Error loading projects data:', error);
+  }
+}
+
+function handleProjectsData(data) {
+  // Check if data has success property
+  if (data.success === false) {
+    console.error('Error loading projects data:', data.message);
+    // Show error to user
+    alert('Error loading projects data: ' + data.message);
+    return;
+  }
+  
+  // Update stats
+  document.getElementById('total-projects').textContent = data.totalProjects || 0;
+  document.getElementById('active-projects').textContent = data.activeProjects || 0;
+  document.getElementById('timelines-count').textContent = data.timelinesCount || 0;
+  
+  // Update recent projects table
+  updateRecentProjectsTable(data.recentProjects || []);
+}
+
+function updateRecentProjectsTable(projects) {
+  const tableBody = document.getElementById('recent-projects-table');
+  tableBody.innerHTML = '';
+  
+  if (projects.length === 0) {
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="6" class="px-6 py-4 text-center text-gray-500">
+          No projects found. Click "Add New Project" to get started.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  
+  projects.forEach(project => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td class="px-6 py-4 whitespace-nowrap">
+        <span class="font-medium text-gray-900">${project.projectId || ''}</span>
+      </td>
+      <td class="px-6 py-4">
+        <div class="text-sm text-gray-900">${project.clientName || ''}</div>
+      </td>
+      <td class="px-6 py-4">
+        <div class="text-sm text-gray-900 truncate max-w-xs">${project.projectAddress || ''}</div>
+      </td>
+      <td class="px-6 py-4 whitespace-nowrap">
+        <span class="px-3 py-1 text-xs rounded-full ${getTypeBadgeClass(project.projectType)}">
+          ${project.projectType || ''}
+        </span>
+      </td>
+      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+        ${project.supervisorName || ''}
+      </td>
+      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+        <button onclick="createTimelineForProject('${project.projectId}')" class="text-green-600 hover:text-green-900 mr-3">
+          <i class="fas fa-calendar-plus"></i> Timeline
+        </button>
+        <button onclick="viewProjectDetails('${project.projectId}')" class="text-blue-600 hover:text-blue-900">
+          <i class="fas fa-eye"></i> View
+        </button>
+      </td>
+    `;
+    tableBody.appendChild(row);
+  });
+}
+
+function getTypeBadgeClass(type) {
+  switch(type) {
+    case 'Commercial': return 'bg-blue-100 text-blue-800';
+    case 'Resident': return 'bg-green-100 text-green-800';
+    case 'Farm House': return 'bg-yellow-100 text-yellow-800';
+    default: return 'bg-gray-100 text-gray-800';
+  }
+}
+
+async function showNewProjectForm() {
+  // Get generated project ID
+  const projectId = await google.script.run.withSuccessHandler(id => {
+    document.getElementById('generated-project-id').textContent = id;
+    return id;
+  }).generateProjectId();
+  
+  // Get supervisors list
+  const supervisors = await google.script.run.withSuccessHandler(supervisors => {
+    const dropdown = document.getElementById('supervisor-dropdown');
+    dropdown.innerHTML = '<option value="">Select Supervisor</option>';
+    supervisors.forEach(supervisor => {
+      const option = document.createElement('option');
+      option.value = supervisor;
+      option.textContent = supervisor;
+      dropdown.appendChild(option);
+    });
+    return supervisors;
+  }).getSupervisorsList();
+  
+  // Load modal template
+  const template = document.getElementById('new-project-form-template');
+  const modalContent = template.content.cloneNode(true);
+  document.getElementById('myprojects-modals').innerHTML = '';
+  document.getElementById('myprojects-modals').appendChild(modalContent);
+  
+  // Setup file input preview AFTER cloning the template
+  setupFilePreview();
+}
+
+function setupFilePreview() {
+  // Find the file input in the cloned modal
+  const fileInput = document.querySelector('#myprojects-modals #drawingsFile');
+  const preview = document.querySelector('#myprojects-modals #drawingsPreview');
+  
+  if (fileInput && preview) {
+    fileInput.addEventListener('change', function(e) {
+      if (e.target.files.length > 0) {
+        preview.classList.remove('hidden');
+        // Show file name
+        const fileName = e.target.files[0].name;
+        preview.innerHTML = `
+          <p class="text-sm text-green-600">
+            <i class="fas fa-check-circle"></i> ${fileName} ready for upload
+          </p>
+        `;
+      } else {
+        preview.classList.add('hidden');
+      }
+    });
+  }
+}
+
+
+function showTimelineProjectSelection() {
+  // TODO: Implement timeline project selection
+  alert('Timeline creation feature coming soon!');
+}
+
+
+function createTimelineForProject(projectId) {
+  // TODO: Directly start timeline for specific project
+  alert(`Create timeline for project: ${projectId}`);
+}
+
+function viewProjectDetails(projectId) {
+  // TODO: View project details
+  alert(`View details for project: ${projectId}`);
+}
+
+function loadProjectScheduleView() {
+  // TODO: Load schedule view
+  alert('Project schedule view coming soon!');
+}
+
+function closeModal() {
+  document.getElementById('myprojects-modals').innerHTML = '';
+}
+
+async function saveNewProject(event) {
+  event.preventDefault();
+  const form = event.target;
+  const formData = new FormData(form);
+  
+  // Get file data if exists
+  const fileInput = document.getElementById('drawingsFile');
+  let drawingFile = null;
+  
+  if (fileInput && fileInput.files.length > 0) {
+    const file = fileInput.files[0];
+    drawingFile = {
+      name: file.name,
+      mimeType: file.type,
+      data: await toBase64(file)
+    };
+  }
+  
+  // Prepare data
+  const projectData = {
+    projectId: document.getElementById('generated-project-id').textContent,
+    clientName: formData.get('clientName'),
+    phoneNumber: formData.get('phoneNumber'),
+    projectAddress: formData.get('projectAddress'),
+    projectType: formData.get('projectType'),
+    areaSqFt: formData.get('areaSqFt'),
+    supervisorName: formData.get('supervisorName'),
+    drawingFile: drawingFile
+  };
+  
+  // Save project
+  google.script.run
+    .withSuccessHandler(response => {
+      if (response.success) {
+        alert('Project saved successfully!');
+        closeModal();
+        loadMyProjectsData(); // Refresh data
+      } else {
+        alert('Error: ' + response.message);
+      }
+    })
+    .withFailureHandler(error => {
+      alert('Error saving project: ' + error.message);
+    })
+    .saveNewProject(projectData);
+}
+
+function toBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = error => reject(error);
+  });
+}
+
+////NILESH
+
+
+// Show timeline project selection
+async function showTimelineProjectSelection() {
+  // Load projects for selection
+  const projects = await google.script.run.withSuccessHandler(projects => {
+    const select = document.getElementById('timeline-project-select');
+    if (select) {
+      select.innerHTML = '<option value="">Select a project...</option>';
+      projects.forEach(project => {
+        const option = document.createElement('option');
+        option.value = project.projectId;
+        option.textContent = `${project.projectId} - ${project.clientName}`;
+        select.appendChild(option);
+      });
+    }
+    return projects;
+  }).getAllProjectsWithDetails();
+  
+  // Load modal template
+  const template = document.getElementById('timeline-project-selection-template');
+  const modalContent = template.content.cloneNode(true);
+  document.getElementById('myprojects-modals').innerHTML = '';
+  document.getElementById('myprojects-modals').appendChild(modalContent);
+  
+  // Setup event listeners
+  const projectSelect = document.getElementById('timeline-project-select');
+  if (projectSelect) {
+    projectSelect.addEventListener('change', function() {
+      const projectId = this.value;
+      console.log('🎯 Project selected from dropdown:', projectId);
+      
+      if (projectId) {
+        // Store project ID immediately
+        timelineData.projectId = projectId;
+        console.log('📌 Stored projectId in timelineData:', timelineData.projectId);
+        
+        // Show loading state
+        document.getElementById('project-details-preview').classList.add('hidden');
+        const previewDiv = document.getElementById('project-details-preview');
+        const originalHTML = previewDiv.innerHTML;
+        previewDiv.innerHTML = `
+          <div class="p-4">
+            <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto mb-2"></div>
+            <p class="text-center text-sm text-gray-600">Loading project details...</p>
+          </div>
+        `;
+        previewDiv.classList.remove('hidden');
+        
+        console.log('📞 Calling getProjectDetails for:', projectId);
+        
+        // Call Google Apps Script function with proper callbacks
+        // 📞 Calling getProjectDetails for:', projectId
+        google.script.run
+          .withSuccessHandler(function(details) {
+            console.log('📄 SUCCESS: Project details received:', details);
+            
+            if (!details) {
+              console.error('❌ ERROR: getProjectDetails returned null/undefined');
+              alert('Error: Could not load project details. The project might not exist.');
+              return;
+            }
+            
+            // Update UI
+            document.getElementById('project-details-preview').classList.remove('hidden');
+            document.getElementById('preview-client').textContent = details.clientName || 'N/A';
+            document.getElementById('preview-address').textContent = details.projectAddress || 'N/A';
+            document.getElementById('preview-type').textContent = details.projectType || 'N/A';
+            document.getElementById('preview-area').textContent = (details.areaSqFt || 'N/A') + ' sq ft';
+            
+            // Store in timelineData
+            timelineData.projectDetails = details;
+            console.log('✅ SUCCESS: Project details stored in timelineData:', timelineData.projectDetails);
+          })
+          .withFailureHandler(function(error) {
+            console.error('❌ FAILURE: Error fetching project details:', error);
+            alert('Error loading project details: ' + error.message);
+          })
+          .getProjectDetails(projectId);
+          
+        console.log('📋 Request sent to server, waiting for callback...');
+        
+      } else {
+        // Clear data if no project selected
+        timelineData.projectId = '';
+        timelineData.projectDetails = null;
+        document.getElementById('project-details-preview').classList.add('hidden');
+      }
+    });
+  }
+  
+  // Set default date to tomorrow
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const dateInput = document.getElementById('project-start-date');
+  if (dateInput) {
+    dateInput.value = tomorrow.toISOString().split('T')[0];
+  }
+}
+
+// Start timeline creation
+// Start timeline creation
+function startTimelineCreation() {
+  const projectSelect = document.getElementById('timeline-project-select');
+  const startDateInput = document.getElementById('project-start-date');
+  
+  console.log('=== START TIMELINE CREATION ===');
+  
+  if (!projectSelect || projectSelect.value === '') {
+    alert('Please select a project');
+    return;
+  }
+  
+  if (!startDateInput || !startDateInput.value) {
+    alert('Please select a start date');
+    return;
+  }
+  
+  // Get the selected project index
+  const selectedIndex = projectSelect.value;
+  const selectedProject = window.allProjects[selectedIndex];
+  
+  if (!selectedProject) {
+    console.error('Selected project not found at index:', selectedIndex);
+    alert('Error: Project data not found. Please select again.');
+    return;
+  }
+  
+  // Verify we have project data
+  if (!timelineData.projectDetails || timelineData.projectId !== selectedProject.projectId) {
+    console.log('📌 Loading project data from stored array...');
+    timelineData.projectId = selectedProject.projectId;
+    timelineData.projectDetails = selectedProject;
+  }
+  
+  console.log('✅ Project data confirmed:', timelineData.projectDetails);
+  
+  // Store start date (add 1 day as per requirements)
+  const startDate = new Date(startDateInput.value);
+  startDate.setDate(startDate.getDate() + 1);
+  timelineData.startDate = startDate;
+  
+  console.log('📅 Project Start Date:', timelineData.startDate);
+  console.log('🏗️ Project:', timelineData.projectId, '-', timelineData.projectDetails.clientName);
+  
+  // Close current modal and open timeline creation
+  closeModal();
+  loadTimelineCreationForm();
+}
+
+// Load timeline creation form
+async function loadTimelineCreationForm() {
+  const template = document.getElementById('timeline-creation-form-template');
+  const modalContent = template.content.cloneNode(true);
+  document.getElementById('myprojects-modals').innerHTML = '';
+  document.getElementById('myprojects-modals').appendChild(modalContent);
+  
+  console.log('✅ Loading timeline creation form with data:');
+  console.log('Project Details:', timelineData.projectDetails);
+  
+  // Update project info using the already stored data
+  const projectInfo = `${timelineData.projectId || 'No Project ID'} - ${timelineData.projectDetails?.ClientName || timelineData.projectDetails?.clientName || 'No Client Name'}`;
+  document.getElementById('timeline-project-info').textContent = projectInfo;
+  
+  // Load available phases
+  await loadAvailablePhases();
+  
+  // Setup step navigation
+  setupStepNavigation();
+}
+
+// Load available phases from Labour_Data
+async function loadAvailablePhases() {
+  const phases = await google.script.run.withSuccessHandler(phases => {
+    const container = document.getElementById('available-phases');
+    if (!container) return phases;
+    
+    container.innerHTML = '';
+    
+    phases.forEach(phase => {
+      const phaseCard = document.createElement('div');
+      phaseCard.className = 'border border-gray-300 rounded-lg p-4 cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition';
+      phaseCard.innerHTML = `
+        <div class="flex items-center">
+          <input type="checkbox" id="phase-${phase.code}" value="${phase.code}" 
+                 class="phase-checkbox mr-3 h-5 w-5 text-blue-600 rounded">
+          <div>
+            <label for="phase-${phase.code}" class="cursor-pointer">
+              <p class="font-medium text-gray-800">${phase.name}</p>
+              <p class="text-sm text-gray-500">Code: ${phase.code}</p>
+            </label>
+          </div>
+        </div>
+      `;
+      
+      container.appendChild(phaseCard);
+      
+      // Add event listener
+      const checkbox = phaseCard.querySelector('.phase-checkbox');
+      checkbox.addEventListener('change', function() {
+        if (this.checked) {
+          addPhaseToSelection(phase);
+        } else {
+          removePhaseFromSelection(phase.code);
+        }
+      });
+    });
+    
+    return phases;
+  }).getLabourPhases();
+}
+
+// Add phase to selection
+function addPhaseToSelection(phase) {
+  if (!timelineData.selectedPhases.find(p => p.code === phase.code)) {
+    timelineData.selectedPhases.push({
+      ...phase,
+      tasks: []
+    });
+    
+    updateSelectedPhasesDisplay();
+  }
+}
+
+// Remove phase from selection
+function removePhaseFromSelection(phaseCode) {
+  timelineData.selectedPhases = timelineData.selectedPhases.filter(p => p.code !== phaseCode);
+  updateSelectedPhasesDisplay();
+}
+
+// Update selected phases display
+function updateSelectedPhasesDisplay() {
+  const container = document.getElementById('selected-phases');
+  if (!container) return;
+  
+  if (timelineData.selectedPhases.length === 0) {
+    container.innerHTML = '<p class="text-gray-500 text-center py-4">No phases selected yet</p>';
+    return;
+  }
+  
+  container.innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      ${timelineData.selectedPhases.map(phase => `
+        <div class="border border-blue-200 bg-blue-50 rounded-lg p-3">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="font-medium text-blue-800">${phase.name}</p>
+              <p class="text-sm text-blue-600">Code: ${phase.code}</p>
+            </div>
+            <button onclick="removePhaseFromSelection('${phase.code}')" class="text-red-500 hover:text-red-700">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// Step navigation
+function setupStepNavigation() {
+  updateStepIndicator(1);
+}
+
+function nextStep(step) {
+  // Validate current step
+  if (step === 2 && timelineData.selectedPhases.length === 0) {
+    alert('Please select at least one phase');
+    return;
+  }
+  
+  if (step === 3) {
+    // Validate tasks
+    let hasTasks = false;
+    timelineData.selectedPhases.forEach(phase => {
+      if (phase.tasks && phase.tasks.length > 0) {
+        hasTasks = true;
+      }
+    });
+    
+    if (!hasTasks) {
+      alert('Please add at least one task');
+      return;
+    }
+    
+    // Generate timeline summary
+    generateTimelineSummary();
+  }
+  
+  // Hide all step contents
+  document.getElementById('step1-content').classList.add('hidden');
+  document.getElementById('step2-content').classList.add('hidden');
+  document.getElementById('step3-content').classList.add('hidden');
+  
+  // Show target step
+  document.getElementById(`step${step}-content`).classList.remove('hidden');
+  
+  // Update step indicator
+  updateStepIndicator(step);
+  
+  // Load step-specific content
+  if (step === 2) {
+    loadTasksStep();
+  }
+  
+  timelineData.currentStep = step;
+}
+
+function prevStep(step) {
+  nextStep(step);
+}
+
+function updateStepIndicator(currentStep) {
+  // Reset all steps
+  for (let i = 1; i <= 3; i++) {
+    const stepEl = document.getElementById(`step-${i}`);
+    if (stepEl) {
+      stepEl.className = `w-8 h-8 rounded-full ${i <= currentStep ? 'bg-blue-600 text-white' : 'bg-gray-300 text-gray-600'} flex items-center justify-center font-bold`;
+    }
+  }
+}
+
+// Load tasks step
+// Load tasks step
+async function loadTasksStep() {
+  const container = document.getElementById('phases-tasks-container');
+  if (!container) return;
+  
+  // Show loading state
+  container.innerHTML = '<div class="text-center py-8"><div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div><p class="mt-2 text-gray-600">Loading resources...</p></div>';
+  
+  try {
+    // Load resources if not already loaded
+    if (labourResources.crew.length === 0 && labourResources.equipment.length === 0) {
+      const resources = await google.script.run
+        .withSuccessHandler(resources => {
+          // Store resources globally
+          labourResources = {
+            crew: Array.isArray(resources.crew) ? resources.crew : [],
+            equipment: Array.isArray(resources.equipment) ? resources.equipment : []
+          };
+          return labourResources;
+        })
+        .withFailureHandler(error => {
+          console.error('Error loading resources:', error);
+          // Use empty arrays as fallback
+          labourResources = { crew: [], equipment: [] };
+          return labourResources;
+        })
+        .getLabourResources();
+    }
+    
+    // Now render the tasks using the global resources
+    renderTasksStep(container);
+    
+  } catch (error) {
+    console.error('Error in loadTasksStep:', error);
+    container.innerHTML = `
+      <div class="text-center py-8">
+        <i class="fas fa-exclamation-circle text-red-500 text-3xl mb-4"></i>
+        <p class="text-red-600">Error loading tasks: ${error.message}</p>
+        <button onclick="prevStep(1)" class="mt-4 px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">
+          Go Back
+        </button>
+      </div>
+    `;
+  }
+}
+
+// Separate function to render tasks (uses global resources)
+function renderTasksStep(container) {
+  container.innerHTML = '';
+  
+  // If no phases selected, show message
+  if (!timelineData.selectedPhases || timelineData.selectedPhases.length === 0) {
+    container.innerHTML = `
+      <div class="text-center py-8">
+        <i class="fas fa-exclamation-triangle text-yellow-500 text-3xl mb-4"></i>
+        <p class="text-gray-600">No phases selected. Please go back and select phases.</p>
+      </div>
+    `;
+    return;
+  }
+  
+  timelineData.selectedPhases.forEach((phase, phaseIndex) => {
+    // Ensure phase has tasks array
+    if (!phase.tasks) {
+      phase.tasks = [];
+    }
+    
+    const phaseSection = document.createElement('div');
+    phaseSection.className = 'border border-gray-300 rounded-lg p-6 mb-6';
+    phaseSection.innerHTML = `
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <h4 class="font-bold text-lg text-gray-800">${phase.name || 'Unnamed Phase'} (${phase.code || 'No Code'})</h4>
+          <p class="text-sm text-gray-600">Add tasks for this phase</p>
+        </div>
+        <button onclick="addTaskToPhase(${phaseIndex})" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2">
+          <i class="fas fa-plus"></i>
+          <span>Add Task</span>
+        </button>
+      </div>
+      
+      <div id="tasks-phase-${phaseIndex}" class="space-y-4">
+        <!-- Tasks will be added here -->
+        ${phase.tasks.length > 0 ? generateTaskHTML(phaseIndex, phase.tasks, labourResources) : 
+          '<p class="text-gray-500 text-center py-4">No tasks added yet</p>'}
+      </div>
+    `;
+    
+    container.appendChild(phaseSection);
+    
+    // Populate dependencies dropdown for existing tasks
+    setTimeout(() => {
+      if (phase.tasks && phase.tasks.length > 0) {
+        phase.tasks.forEach((task, taskIndex) => {
+          updateDependenciesDisplay(phaseIndex, taskIndex);
+        });
+      }
+    }, 100);
+  });
+}
+
+// Helper function to generate task HTML
+// Helper function to generate task HTML
+function generateTaskHTML(phaseIndex, tasks, resources) {
+  // Ensure resources exist
+  if (!resources) {
+    resources = { crew: [], equipment: [] };
+  }
+  
+  return tasks.map((task, taskIndex) => {
+    // Ensure arrays exist
+    const crewCounts = task.crewCounts || {};
+    const equipmentCounts = task.equipmentCounts || {};
+    const resourcesCrew = Array.isArray(resources.crew) ? resources.crew : [];
+    const resourcesEquipment = Array.isArray(resources.equipment) ? resources.equipment : [];
+    
+    return `
+      <div class="border border-gray-200 rounded-lg p-4 bg-gray-50 task-row">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Task Description *</label>
+            <input type="text" class="task-description w-full p-2 border border-gray-300 rounded" 
+                   value="${task.description || ''}" 
+                   onchange="updateTask(${phaseIndex}, ${taskIndex}, 'description', this.value)">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Duration (Days) *</label>
+            <input type="number" min="1" class="task-duration w-full p-2 border border-gray-300 rounded" 
+                   value="${task.duration || 1}" 
+                   onchange="updateTask(${phaseIndex}, ${taskIndex}, 'duration', this.value)">
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <!-- Crew Composition with Counts -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Crew Composition (with counts)</label>
+            <div class="border border-gray-300 rounded p-3 max-h-40 overflow-y-auto">
+              ${resourcesCrew.length > 0 ? 
+                resourcesCrew.map(crew => `
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center">
+                      <input type="checkbox" id="crew-${phaseIndex}-${taskIndex}-${crew}" 
+                             value="${crew}" 
+                             ${crewCounts[crew] ? 'checked' : ''}
+                             onchange="toggleCrewItem(${phaseIndex}, ${taskIndex}, '${crew}', this.checked, this)"
+                             class="h-4 w-4 text-blue-600 rounded">
+                      <label for="crew-${phaseIndex}-${taskIndex}-${crew}" class="ml-2 text-sm text-gray-700">
+                        ${crew}
+                      </label>
+                    </div>
+                    <input type="number" min="0" 
+                           id="crew-count-${phaseIndex}-${taskIndex}-${crew}"
+                           value="${crewCounts[crew] || 0}" 
+                           onchange="updateCrewCount(${phaseIndex}, ${taskIndex}, '${crew}', this.value)"
+                           ${crewCounts[crew] ? '' : 'disabled'}
+                           class="w-16 p-1 border border-gray-300 rounded text-sm ${crewCounts[crew] ? '' : 'bg-gray-100'}" 
+                           placeholder="Count">
+                  </div>
+                `).join('') : 
+                '<p class="text-gray-500 text-sm">No crew options available</p>'}
+            </div>
+          </div>
+          
+          <!-- Equipment/Plant with Counts -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Equipment/Plant (with counts)</label>
+            <div class="border border-gray-300 rounded p-3 max-h-40 overflow-y-auto">
+              ${resourcesEquipment.length > 0 ? 
+                resourcesEquipment.map(eq => `
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center">
+                      <input type="checkbox" id="equipment-${phaseIndex}-${taskIndex}-${eq}" 
+                             value="${eq}" 
+                             ${equipmentCounts[eq] ? 'checked' : ''}
+                             onchange="toggleEquipmentItem(${phaseIndex}, ${taskIndex}, '${eq}', this.checked, this)"
+                             class="h-4 w-4 text-blue-600 rounded">
+                      <label for="equipment-${phaseIndex}-${taskIndex}-${eq}" class="ml-2 text-sm text-gray-700">
+                        ${eq}
+                      </label>
+                    </div>
+                    <input type="number" min="0" 
+                           id="equipment-count-${phaseIndex}-${taskIndex}-${eq}"
+                           value="${equipmentCounts[eq] || 0}" 
+                           onchange="updateEquipmentCount(${phaseIndex}, ${taskIndex}, '${eq}', this.value)"
+                           ${equipmentCounts[eq] ? '' : 'disabled'}
+                           class="w-16 p-1 border border-gray-300 rounded text-sm ${equipmentCounts[eq] ? '' : 'bg-gray-100'}" 
+                           placeholder="Count">
+                  </div>
+                `).join('') : 
+                '<p class="text-gray-500 text-sm">No equipment options available</p>'}
+            </div>
+          </div>
+        </div>
+        
+        <!-- Dependencies with better display -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Dependencies</label>
+          <div id="dependencies-container-${phaseIndex}-${taskIndex}" class="border border-gray-300 rounded p-3 max-h-40 overflow-y-auto">
+            <!-- Will be populated with available tasks -->
+          </div>
+        </div>
+        
+        <div class="flex justify-end">
+          <button onclick="removeTask(${phaseIndex}, ${taskIndex})" class="px-3 py-1 bg-red-100 text-red-700 rounded hover:bg-red-200">
+            <i class="fas fa-trash mr-1"></i> Remove Task
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+
+// Toggle crew item selection
+function toggleCrewItem(phaseIndex, taskIndex, crewName, isChecked, checkboxElement) {
+  const task = timelineData.selectedPhases[phaseIndex]?.tasks[taskIndex];
+  if (!task) return;
+  
+  if (!task.crewCounts) {
+    task.crewCounts = {};
+  }
+  
+  const countInput = document.getElementById(`crew-count-${phaseIndex}-${taskIndex}-${crewName}`);
+  
+  if (isChecked) {
+    // Default count to 1 when checked
+    task.crewCounts[crewName] = 1;
+    if (countInput) {
+      countInput.value = 1;
+      countInput.disabled = false;
+      countInput.classList.remove('bg-gray-100');
+    }
+  } else {
+    delete task.crewCounts[crewName];
+    if (countInput) {
+      countInput.value = 0;
+      countInput.disabled = true;
+      countInput.classList.add('bg-gray-100');
+    }
+  }
+}
+
+// Update crew count
+function updateCrewCount(phaseIndex, taskIndex, crewName, count) {
+  const task = timelineData.selectedPhases[phaseIndex]?.tasks[taskIndex];
+  if (task && task.crewCounts) {
+    task.crewCounts[crewName] = parseInt(count) || 0;
+  }
+}
+
+// Toggle equipment item selection
+function toggleEquipmentItem(phaseIndex, taskIndex, equipmentName, isChecked, checkboxElement) {
+  const task = timelineData.selectedPhases[phaseIndex]?.tasks[taskIndex];
+  if (!task) return;
+  
+  if (!task.equipmentCounts) {
+    task.equipmentCounts = {};
+  }
+  
+  const countInput = document.getElementById(`equipment-count-${phaseIndex}-${taskIndex}-${equipmentName}`);
+  
+  if (isChecked) {
+    // Default count to 1 when checked
+    task.equipmentCounts[equipmentName] = 1;
+    if (countInput) {
+      countInput.value = 1;
+      countInput.disabled = false;
+      countInput.classList.remove('bg-gray-100');
+    }
+  } else {
+    delete task.equipmentCounts[equipmentName];
+    if (countInput) {
+      countInput.value = 0;
+      countInput.disabled = true;
+      countInput.classList.add('bg-gray-100');
+    }
+  }
+}
+
+// Update equipment count
+function updateEquipmentCount(phaseIndex, taskIndex, equipmentName, count) {
+  const task = timelineData.selectedPhases[phaseIndex]?.tasks[taskIndex];
+  if (task && task.equipmentCounts) {
+    task.equipmentCounts[equipmentName] = parseInt(count) || 0;
+  }
+}
+
+// Add task to phase
+// Add task to phase
+function addTaskToPhase(phaseIndex) {
+  console.log('=== ADD TASK DEBUG ===');
+  console.log('Current timelineData.projectId:', timelineData.projectId);
+  console.log('Phase Index:', phaseIndex);
+  console.log('Selected Phases:', timelineData.selectedPhases);
+  
+  if (!timelineData.selectedPhases[phaseIndex]) {
+    console.error('Phase not found at index:', phaseIndex);
+    return;
+  }
+  
+  if (!timelineData.selectedPhases[phaseIndex].tasks) {
+    timelineData.selectedPhases[phaseIndex].tasks = [];
+  }
+  
+  const taskNumber = timelineData.selectedPhases[phaseIndex].tasks.length + 1;
+  // Ensure Project ID is included in the code
+  const phaseCode = timelineData.selectedPhases[phaseIndex].code;
+  const taskCode = `${timelineData.projectId}_${phaseCode}${taskNumber}`;
+  
+  console.log('Generated Task Code:', taskCode);
+  console.log('- Project ID:', timelineData.projectId);
+  console.log('- Phase Code:', phaseCode);
+  console.log('- Task Number:', taskNumber);
+  
+  const newTask = {
+    taskId: `T${Date.now()}_${phaseIndex}_${taskNumber}`,
+    code: taskCode,
+    description: '',
+    duration: 1,
+    crewCounts: {},
+    equipmentCounts: {},
+    dependencies: []
+  };
+  
+  console.log('New Task Created:', newTask);
+  
+  timelineData.selectedPhases[phaseIndex].tasks.push(newTask);
+  
+  // Update the specific phase section
+  updatePhaseTasksSection(phaseIndex);
+  
+  // Update dependencies display for all tasks
+  setTimeout(() => {
+    timelineData.selectedPhases.forEach((phase, pIndex) => {
+      if (phase.tasks && phase.tasks.length > 0) {
+        phase.tasks.forEach((task, tIndex) => {
+          updateDependenciesDisplay(pIndex, tIndex);
+        });
+      }
+    });
+  }, 100);
+}
+
+// Update just the specific phase's tasks section
+function updatePhaseTasksSection(phaseIndex) {
+  const tasksContainer = document.getElementById(`tasks-phase-${phaseIndex}`);
+  if (!tasksContainer) return;
+  
+  const phase = timelineData.selectedPhases[phaseIndex];
+  if (!phase) return;
+  
+  tasksContainer.innerHTML = phase.tasks && phase.tasks.length > 0 ? 
+    generateTaskHTML(phaseIndex, phase.tasks, labourResources) : 
+    '<p class="text-gray-500 text-center py-4">No tasks added yet</p>';
+}
+
+// Update task property
+function updateTask(phaseIndex, taskIndex, property, value) {
+  if (timelineData.selectedPhases[phaseIndex] && 
+      timelineData.selectedPhases[phaseIndex].tasks[taskIndex]) {
+    timelineData.selectedPhases[phaseIndex].tasks[taskIndex][property] = value;
+  }
+}
+
+// Update task crew
+function updateTaskCrew(phaseIndex, taskIndex, selectElement) {
+  const selectedOptions = Array.from(selectElement.selectedOptions).map(opt => opt.value);
+  updateTask(phaseIndex, taskIndex, 'crew', selectedOptions);
+}
+
+// Update task equipment
+function updateTaskEquipment(phaseIndex, taskIndex, selectElement) {
+  const selectedOptions = Array.from(selectElement.selectedOptions).map(opt => opt.value);
+  updateTask(phaseIndex, taskIndex, 'equipment', selectedOptions);
+}
+
+// Update task dependencies
+function updateTaskDependencies(phaseIndex, taskIndex, selectElement) {
+  const selectedOptions = Array.from(selectElement.selectedOptions).map(opt => opt.value);
+  updateTask(phaseIndex, taskIndex, 'dependencies', selectedOptions);
+}
+
+// Update dependencies dropdown
+function updateDependenciesDropdown(phaseIndex, taskIndex) {
+  const task = timelineData.selectedPhases[phaseIndex]?.tasks[taskIndex];
+  if (!task) return;
+  
+  const dropdown = document.querySelector(`#tasks-phase-${phaseIndex} .task-row:nth-child(${taskIndex + 1}) .task-dependencies`);
+  if (!dropdown) return;
+  
+  // Collect all available task codes (except current task)
+  const allTaskCodes = [];
+  timelineData.selectedPhases.forEach((phase, pIdx) => {
+    phase.tasks?.forEach((t, tIdx) => {
+      if (!(pIdx === phaseIndex && tIdx === taskIndex)) {
+        allTaskCodes.push(t.code);
+      }
+    });
+  });
+  
+  // Update dropdown options
+  dropdown.innerHTML = allTaskCodes.map(code => `
+    <option value="${code}" ${task.dependencies?.includes(code) ? 'selected' : ''}>${code}</option>
+  `).join('');
+}
+
+// Remove task
+// Remove task
+function removeTask(phaseIndex, taskIndex) {
+  if (confirm('Are you sure you want to remove this task?')) {
+    if (timelineData.selectedPhases[phaseIndex] && 
+        timelineData.selectedPhases[phaseIndex].tasks) {
+      timelineData.selectedPhases[phaseIndex].tasks.splice(taskIndex, 1);
+      updatePhaseTasksSection(phaseIndex);
+      
+      // Update dependencies for all tasks
+      setTimeout(() => {
+        timelineData.selectedPhases.forEach((phase, pIndex) => {
+          if (phase.tasks && phase.tasks.length > 0) {
+            phase.tasks.forEach((task, tIndex) => {
+              updateDependenciesDisplay(pIndex, tIndex);
+            });
+          }
+        });
+      }, 100);
+    }
+  }
+}
+
+// Generate timeline summary
+// Generate timeline summary
+function generateTimelineSummary() {
+  // Update summary info - ADD PROJECT ID HERE
+  document.getElementById('summary-project').textContent = 
+    `${timelineData.projectId} - ${timelineData.projectDetails?.clientName || ''}`;
+  document.getElementById('summary-start-date').textContent = 
+    timelineData.startDate.toLocaleDateString('en-GB');
+  document.getElementById('summary-total-phases').textContent = 
+    timelineData.selectedPhases.length;
+  
+  const totalTasks = timelineData.selectedPhases.reduce((sum, phase) => 
+    sum + (phase.tasks?.length || 0), 0);
+  document.getElementById('summary-total-tasks').textContent = totalTasks;
+  
+  // Also update the timeline project info at the top
+  const projectInfoElement = document.getElementById('timeline-project-info');
+  if (projectInfoElement) {
+    projectInfoElement.textContent = 
+      `Project: ${timelineData.projectId} | Client: ${timelineData.projectDetails?.clientName || ''} | Start: ${timelineData.startDate.toLocaleDateString('en-GB')}`;
+  }
+  
+  // Generate timeline with calculated dates
+  const timelineRows = [];
+  let currentDay = 1;
+  
+  timelineData.selectedPhases.forEach(phase => {
+    phase.tasks?.forEach(task => {
+      const endDay = currentDay + (parseInt(task.duration) || 1) - 1;
+      
+      // Calculate planned dates
+      const plannedStart = new Date(timelineData.startDate);
+      plannedStart.setDate(plannedStart.getDate() + currentDay - 2);
+      
+      const plannedEnd = new Date(timelineData.startDate);
+      plannedEnd.setDate(plannedEnd.getDate() + endDay - 2);
+      
+      // Format crew composition
+      const crewText = task.crewCounts ? 
+        Object.entries(task.crewCounts)
+          .filter(([_, count]) => count > 0)
+          .map(([crew, count]) => `${crew} (${count})`)
+          .join(', ') : 'None';
+      
+      // Format equipment
+      const equipmentText = task.equipmentCounts ? 
+        Object.entries(task.equipmentCounts)
+          .filter(([_, count]) => count > 0)
+          .map(([eq, count]) => `${eq} (${count})`)
+          .join(', ') : 'None';
+      
+      // Format dependencies with task descriptions
+      const dependencyTexts = [];
+      if (task.dependencies && task.dependencies.length > 0) {
+        task.dependencies.forEach(depCode => {
+          // Find the dependent task
+          let depTask = null;
+          let depPhase = null;
+          
+          timelineData.selectedPhases.forEach(p => {
+            p.tasks?.forEach(t => {
+              if (t.code === depCode) {
+                depTask = t;
+                depPhase = p;
+              }
+            });
+          });
+          
+          if (depTask && depPhase) {
+            dependencyTexts.push(`${depPhase.name}: ${depTask.description || 'Unnamed'}`);
+          } else {
+            dependencyTexts.push(depCode);
+          }
+        });
+      }
+      
+      timelineRows.push({
+        phase: phase.name,
+        code: task.code,
+        description: task.description,
+        duration: task.duration || 1,
+        startDay: currentDay,
+        endDay: endDay,
+        crew: crewText,
+        equipment: equipmentText,
+        dependencies: dependencyTexts.join(', '),
+        plannedStart: plannedStart.toLocaleDateString('en-GB'),
+        plannedEnd: plannedEnd.toLocaleDateString('en-GB')
+      });
+      
+      currentDay = endDay + 1;
+    });
+  });
+  
+  // Update summary table with additional columns
+  const tableBody = document.getElementById('timeline-summary-table');
+  tableBody.innerHTML = timelineRows.map(row => `
+    <tr>
+      <td class="px-4 py-3 text-sm">${row.phase}</td>
+      <td class="px-4 py-3 text-sm font-mono">${row.code}</td>
+      <td class="px-4 py-3 text-sm">${row.description}</td>
+      <td class="px-4 py-3 text-sm text-center">${row.duration}</td>
+      <td class="px-4 py-3 text-sm text-center">${row.startDay}</td>
+      <td class="px-4 py-3 text-sm text-center">${row.endDay}</td>
+      <td class="px-4 py-3 text-sm text-xs">${row.crew}</td>
+      <td class="px-4 py-3 text-sm text-xs">${row.equipment}</td>
+      <td class="px-4 py-3 text-sm text-xs">${row.dependencies}</td>
+    </tr>
+  `).join('');
+}
+
+// Save timeline
+async function saveTimeline() {
+  if (!confirm('Are you sure you want to save this timeline? This action cannot be undone.')) {
+    return;
+  }
+  
+  // Prepare data for saving
+  const timelineToSave = {
+    projectId: timelineData.projectId,
+    startDate: timelineData.startDate.toISOString().split('T')[0],
+    phases: timelineData.selectedPhases
+  };
+  
+  // Calculate final timeline with all fields
+  const finalTimeline = calculateFinalTimeline(timelineToSave);
+  
+  // Save to Google Sheets
+  google.script.run
+    .withSuccessHandler(response => {
+      if (response.success) {
+        alert('Timeline saved successfully!');
+        closeModal();
+        loadMyProjectsData(); // Refresh data
+      } else {
+        alert('Error saving timeline: ' + response.message);
+      }
+    })
+    .withFailureHandler(error => {
+      alert('Error saving timeline: ' + error.message);
+    })
+    .saveProjectTimeline(finalTimeline);
+}
+
+// Calculate final timeline with all required fields
+// Calculate final timeline with all required fields
+function calculateFinalTimeline(timelineData) {
+  console.log('=== CALCULATE FINAL TIMELINE DEBUG ===');
+  console.log('Input timelineData:', timelineData);
+  console.log('Project ID in input:', timelineData.projectId);
+  
+  const tasks = [];
+  let taskCounter = 1;
+  let currentDay = 1;
+  
+  timelineData.phases.forEach((phase, phaseIndex) => {
+    console.log(`Processing Phase ${phaseIndex}:`, phase.name, phase.code);
+    
+    phase.tasks?.forEach((task, taskIndex) => {
+      console.log(`  Task ${taskIndex}:`, task.code);
+      
+      const endDay = currentDay + (parseInt(task.duration) || 1) - 1;
+      
+      // Calculate planned dates
+      const plannedStart = new Date(timelineData.startDate);
+      plannedStart.setDate(plannedStart.getDate() + currentDay - 2);
+      
+      const plannedEnd = new Date(timelineData.startDate);
+      plannedEnd.setDate(plannedEnd.getDate() + endDay - 2);
+      
+      // Calculate average crew size (sum of crew composition counts)
+      let avgCrewSize = 0;
+      let crewCompositionText = '';
+      if (task.crewCounts) {
+        const crewEntries = Object.entries(task.crewCounts)
+          .filter(([_, count]) => count > 0)
+          .map(([crew, count]) => `${crew}:${count}`);
+        
+        avgCrewSize = Object.values(task.crewCounts)
+          .reduce((sum, count) => sum + (parseInt(count) || 0), 0);
+        
+        crewCompositionText = crewEntries.join(',');
+        console.log(`  Crew Composition:`, crewCompositionText);
+      }
+      
+      // Format equipment
+      let equipmentText = '';
+      if (task.equipmentCounts) {
+        const equipmentEntries = Object.entries(task.equipmentCounts)
+          .filter(([_, count]) => count > 0)
+          .map(([eq, count]) => `${eq}:${count}`);
+        
+        equipmentText = equipmentEntries.join(',');
+        console.log(`  Equipment:`, equipmentText);
+      }
+      
+      // Ensure task code includes Project ID
+      let finalTaskCode = task.code;
+      if (!task.code.startsWith(timelineData.projectId)) {
+        finalTaskCode = `${timelineData.projectId}_${task.code}`;
+        console.log(`  Fixed Task Code from "${task.code}" to "${finalTaskCode}"`);
+      }
+      
+      const taskData = {
+        ProjectID: timelineData.projectId,
+        TaskID: task.taskId,
+        Code: finalTaskCode,
+        Task: task.description || '',
+        Phase: phase.name,
+        'Duration (days)': task.duration || 1,
+        'Start Day': currentDay,
+        'End Day': endDay,
+        Dependencies: task.dependencies?.join(',') || '',
+        'Crew Composition': crewCompositionText,
+        'Avg Crew Size': avgCrewSize,
+        'Equipment/Plant': equipmentText,
+        'Planned Start Date': plannedStart.toISOString().split('T')[0],
+        'Planned End Date': plannedEnd.toISOString().split('T')[0],
+        'Actual Start Date': '',
+        'Actual End Date': '',
+        Status: 'Planned',
+        Comment: ''
+      };
+      
+      console.log(`  Final Task Data:`, taskData);
+      tasks.push(taskData);
+      
+      currentDay = endDay + 1;
+      taskCounter++;
+    });
+  });
+  
+  console.log('Total tasks calculated:', tasks.length);
+  console.log('First task ProjectID:', tasks[0]?.ProjectID);
+  console.log('First task Code:', tasks[0]?.Code);
+  
+  return tasks;
+}
+
+// Debug function to check resources
+async function debugCheckResources() {
+  const resources = await google.script.run
+    .withSuccessHandler(resources => {
+      console.log('Resources received:', resources);
+      console.log('Type:', typeof resources);
+      console.log('Crew exists:', 'crew' in resources);
+      console.log('Crew value:', resources.crew);
+      console.log('Crew is array:', Array.isArray(resources.crew));
+      return resources;
+    })
+    .getLabourResources();
+}
+
+
+// Update dependencies display
+function updateDependenciesDisplay(phaseIndex, taskIndex) {
+  const container = document.getElementById(`dependencies-container-${phaseIndex}-${taskIndex}`);
+  if (!container) return;
+  
+  const task = timelineData.selectedPhases[phaseIndex]?.tasks[taskIndex];
+  if (!task) return;
+  
+  // Collect all available tasks (except current one)
+  const allTasks = [];
+  timelineData.selectedPhases.forEach((phase, pIdx) => {
+    phase.tasks?.forEach((t, tIdx) => {
+      if (!(pIdx === phaseIndex && tIdx === taskIndex)) {
+        allTasks.push({
+          phaseName: phase.name,
+          taskCode: t.code,
+          taskDescription: t.description || 'Unnamed Task',
+          fullId: t.code
+        });
+      }
+    });
+  });
+  
+  if (allTasks.length === 0) {
+    container.innerHTML = '<p class="text-gray-500 text-sm">No other tasks available for dependencies</p>';
+    return;
+  }
+  
+  container.innerHTML = allTasks.map(otherTask => {
+    const isSelected = task.dependencies?.includes(otherTask.taskCode) || false;
+    return `
+      <div class="flex items-center mb-2">
+        <input type="checkbox" id="dep-${phaseIndex}-${taskIndex}-${otherTask.taskCode}" 
+               value="${otherTask.taskCode}" 
+               ${isSelected ? 'checked' : ''}
+               onchange="toggleDependency(${phaseIndex}, ${taskIndex}, '${otherTask.taskCode}', this.checked)"
+               class="h-4 w-4 text-blue-600 rounded">
+        <label for="dep-${phaseIndex}-${taskIndex}-${otherTask.taskCode}" class="ml-2 text-sm text-gray-700">
+          <span class="font-medium">${otherTask.phaseName}</span> - 
+          <span class="text-gray-600">${otherTask.taskDescription}</span>
+          <span class="text-xs text-gray-500 ml-2">(${otherTask.taskCode})</span>
+        </label>
+      </div>
+    `;
+  }).join('');
+}
+
+// Toggle dependency
+function toggleDependency(phaseIndex, taskIndex, taskCode, isChecked) {
+  const task = timelineData.selectedPhases[phaseIndex]?.tasks[taskIndex];
+  if (!task) return;
+  
+  if (!task.dependencies) {
+    task.dependencies = [];
+  }
+  
+  if (isChecked) {
+    if (!task.dependencies.includes(taskCode)) {
+      task.dependencies.push(taskCode);
+    }
+  } else {
+    task.dependencies = task.dependencies.filter(dep => dep !== taskCode);
+  }
+}
+
+// Add this function for debugging
+function checkTimelineData() {
+  console.log('=== CHECK TIMELINE DATA ===');
+  console.log('timelineData:', timelineData);
+  console.log('projectId:', timelineData.projectId);
+  console.log('projectDetails:', timelineData.projectDetails);
+  console.log('projectDetails type:', typeof timelineData.projectDetails);
+  
+  if (timelineData.projectDetails) {
+    console.log('Client Name:', timelineData.projectDetails.clientName);
+    console.log('Project Address:', timelineData.projectDetails.projectAddress);
+  }
+  
+  // Test getting project details directly
+  if (timelineData.projectId) {
+    google.script.run
+      .withSuccessHandler(details => {
+        console.log('Direct getProjectDetails result:', details);
+        console.log('Client Name from direct call:', details?.clientName);
+      })
+      .getProjectDetails(timelineData.projectId);
+  }
+}
+
+// Add this button temporarily to your HTML:
+// <button onclick="checkTimelineData()" class="fixed bottom-10 right-4 bg-purple-500 text-white p-2 rounded-lg z-50">
+//   Check Timeline Data
+// </button>
+
+</script>
