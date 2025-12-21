@@ -1,4 +1,4 @@
-<!---views/myprojects-view--->
+<!---viewsmyprojectsview.html--->
 
 <div id="myprojectsView" style="display: none;">
   <div class="p-6">
@@ -42,6 +42,19 @@
     </div>
 
     <!-- Main Action Cards -->
+    <!-- Add this near your existing action buttons -->
+    <div class="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+      <h4 class="font-semibold text-yellow-800 mb-2">Debug Tools</h4>
+      <p class="text-sm text-yellow-700 mb-3">Use this to test project loading before implementing full functionality</p>
+      <button onclick="showTestModal()" 
+              class="px-4 py-2 bg-yellow-600 text-white rounded hover:bg-yellow-700">
+        <i class="fas fa-bug mr-2"></i>Test Project Loading
+      </button>
+    </div>
+    <!-- Add this near your existing action buttons -->
+    
+    
+    <!--- TEMP DEBUG CODE--->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
       <!-- Add New Project Card -->
       <div class="bg-white rounded-xl shadow-lg p-8 hover:shadow-xl transition-shadow duration-300">
@@ -220,14 +233,100 @@
         </div>
       </div>
     </template>
-
-    <!-- Timeline Project Selection Template -->
-    <!-- Timeline Project Selection Template -->
-    <template id="timeline-project-selection-template">
+    <!-- TEST Modal Template - ADD THIS CHAT 44 - -->
+    <template id="test-projects-modal-template">
       <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
         <div class="relative top-20 mx-auto p-5 border w-full max-w-6xl shadow-lg rounded-xl bg-white">
           <div class="flex justify-between items-center mb-6">
-            <h3 class="text-2xl font-bold text-gray-800">Create Timeline - Select Project</h3>
+            <div>
+              <h3 class="text-2xl font-bold text-gray-800">TEST: Project Data Viewer</h3>
+              <p class="text-gray-600">Debugging project data loading</p>
+            </div>
+            <button onclick="closeTestModal()" class="text-gray-400 hover:text-gray-600">
+              <i class="fas fa-times text-2xl"></i>
+            </button>
+          </div>
+          
+          <div class="space-y-6">
+            <!-- Test Controls -->
+            <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="font-semibold text-blue-800">Test Functions</h4>
+                  <p class="text-sm text-blue-600">Test each function separately</p>
+                </div>
+                <div class="space-x-2">
+                  <button onclick="runTest('getAllProjectsWithDetails')" 
+                          class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                    Test getAllProjectsWithDetails
+                  </button>
+                  <button onclick="runTest('testGetAllProjectsWithDetails')" 
+                          class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
+                    Test Debug Function
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Results Display -->
+            <div class="bg-white border border-gray-300 rounded-lg">
+              <div class="p-4 border-b bg-gray-50">
+                <h4 class="font-semibold text-gray-700">Test Results</h4>
+              </div>
+              <div class="p-4">
+                <div id="test-loading" class="hidden text-center py-8">
+                  <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                  <p class="mt-2 text-gray-600">Running test...</p>
+                </div>
+                
+                <div id="test-results" class="hidden">
+                  <!-- Results will be shown here -->
+                </div>
+                
+                <div id="test-error" class="hidden">
+                  <!-- Errors will be shown here -->
+                </div>
+                
+                <div id="test-welcome" class="text-center py-8 text-gray-500">
+                  <i class="fas fa-flask text-3xl text-gray-300 mb-4"></i>
+                  <p>Click a test button to start debugging</p>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Raw Data Viewer -->
+            <div class="bg-white border border-gray-300 rounded-lg">
+              <div class="p-4 border-b bg-gray-50">
+                <h4 class="font-semibold text-gray-700">Raw Project Data</h4>
+              </div>
+              <div class="p-4 overflow-auto max-h-[400px]">
+                <pre id="raw-data-output" class="text-xs bg-gray-900 text-gray-100 p-4 rounded overflow-auto">
+                  Click "Test Debug Function" to see raw data
+                </pre>
+              </div>
+            </div>
+          </div>
+          
+          <div class="flex justify-end pt-6 border-t mt-6">
+            <button onclick="closeTestModal()" 
+                    class="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700">
+              Close Test
+            </button>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- TEST Modal Template - ADD THIS CHAT 44 -->
+    <!-- Timeline Project Selection Template - CORRECTED -->
+    <template id="timeline-project-selection-template">
+      <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-full max-w-7xl shadow-lg rounded-xl bg-white">
+          <div class="flex justify-between items-center mb-6">
+            <div>
+              <h3 class="text-2xl font-bold text-gray-800">Create Timeline - Select Project</h3>
+              <p class="text-gray-600 mt-1">Select a project and start date to create timeline</p>
+            </div>
             <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
               <i class="fas fa-times text-2xl"></i>
             </button>
@@ -235,26 +334,35 @@
           
           <div class="space-y-6">
             <!-- Projects Table -->
-            <div class="bg-white rounded-lg border border-gray-200">
-              <div class="overflow-x-auto">
+            <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+              <div class="p-4 bg-gray-50 border-b">
+                <div class="flex justify-between items-center">
+                  <h4 class="font-semibold text-gray-700">Available Projects</h4>
+                  <div class="text-sm text-gray-600">
+                    <span id="projects-count">Loading...</span> projects found
+                  </div>
+                </div>
+              </div>
+              <div class="overflow-x-auto max-h-[400px]">
                 <table class="min-w-full divide-y divide-gray-200">
-                  <thead class="bg-gray-50">
+                  <thead class="bg-gray-100">
                     <tr>
-                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Select</th>
-                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Project ID</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12"></th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unique ID</th>
                       <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Client Name</th>
                       <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Address</th>
                       <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
                       <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Area (Sq Ft)</th>
                       <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Supervisor</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created On</th>
                     </tr>
                   </thead>
                   <tbody id="projects-table-body" class="bg-white divide-y divide-gray-200">
                     <!-- Projects will be loaded here -->
                     <tr>
-                      <td colspan="7" class="px-4 py-4 text-center text-gray-500">
-                        <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto"></div>
-                        <p class="mt-2">Loading projects...</p>
+                      <td colspan="8" class="px-4 py-8 text-center">
+                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                        <p class="mt-2 text-gray-600">Loading projects...</p>
                       </td>
                     </tr>
                   </tbody>
@@ -263,51 +371,77 @@
             </div>
             
             <!-- Selected Project Preview -->
-            <!-- Project Details Preview -->
-            <div id="project-details-preview" class="hidden bg-gray-50 p-4 rounded-lg mt-4">
-              <h4 class="font-semibold text-gray-800 mb-3">Project Details</h4>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+            <div id="selected-project-preview" class="hidden bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div class="flex justify-between items-start mb-3">
+                <h4 class="font-semibold text-blue-800">Selected Project</h4>
+                <span id="selected-project-id-badge" class="px-3 py-1 bg-blue-600 text-white text-sm rounded-full font-medium"></span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
-                  <span class="text-gray-600">Client:</span>
-                  <p id="preview-client" class="font-medium"></p>
+                  <span class="text-sm text-blue-600 font-medium block">Client:</span>
+                  <p id="selected-client-name" class="text-gray-800 font-semibold truncate"></p>
                 </div>
                 <div>
-                  <span class="text-gray-600">Address:</span>
-                  <p id="preview-address" class="font-medium truncate"></p>
+                  <span class="text-sm text-blue-600 font-medium block">Address:</span>
+                  <p id="selected-project-address" class="text-gray-800 truncate"></p>
                 </div>
                 <div>
-                  <span class="text-gray-600">Type:</span>
-                  <p id="preview-type" class="font-medium"></p>
+                  <span class="text-sm text-blue-600 font-medium block">Type:</span>
+                  <span id="selected-project-type" class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800"></span>
                 </div>
                 <div>
-                  <span class="text-gray-600">Area:</span>
-                  <p id="preview-area" class="font-medium"></p>
+                  <span class="text-sm text-blue-600 font-medium block">Area:</span>
+                  <p id="selected-area-sqft" class="text-gray-800"></p>
                 </div>
                 <div>
-                  <span class="text-gray-600">Phone:</span>
-                  <p id="preview-phone" class="font-medium"></p>
+                  <span class="text-sm text-blue-600 font-medium block">Supervisor:</span>
+                  <p id="selected-supervisor" class="text-gray-800"></p>
                 </div>
                 <div>
-                  <span class="text-gray-600">Supervisor:</span>
-                  <p id="preview-supervisor" class="font-medium"></p>
+                  <span class="text-sm text-blue-600 font-medium block">Phone:</span>
+                  <p id="selected-phone" class="text-gray-800"></p>
                 </div>
               </div>
             </div>
             
-            <!-- Project Start Date -->
-            <div class="bg-gray-50 p-4 rounded-lg">
-              <label class="block text-sm font-medium text-gray-700 mb-2">Project Start Date *</label>
-              <p class="text-sm text-gray-600 mb-2">Note: Start Day will be Day 1, and Project Start Date will be the next day from selected date</p>
-              <input type="date" id="project-start-date" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <!-- Project Start Date Section -->
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-calendar-alt mr-2"></i>Project Start Date *
+              </label>
+              <div class="mb-3">
+                <p class="text-sm text-gray-600 bg-yellow-50 p-2 rounded border border-yellow-200">
+                  <i class="fas fa-info-circle text-yellow-500 mr-1"></i>
+                  <strong>Note:</strong> Selected date will be Day 0. Actual project starts on <span id="project-start-example" class="font-semibold">tomorrow</span> (Day 1).
+                </p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm text-gray-600 mb-1">Select Start Date:</label>
+                  <input type="date" id="project-start-date" 
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        min="<?php echo date('Y-m-d'); ?>">
+                </div>
+                <div class="flex items-end">
+                  <div class="w-full">
+                    <label class="block text-sm text-gray-600 mb-1">Timeline Duration Preview:</label>
+                    <div class="p-3 bg-white border border-gray-300 rounded-lg">
+                      <p class="text-sm text-gray-700" id="duration-preview">
+                        Select a project and date to see duration preview
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
             
-            <!-- Form Actions -->
-            <div class="flex justify-end space-x-4 pt-6 border-t">
+            <!-- Action Buttons -->
+            <div class="flex justify-between pt-6 border-t">
               <button type="button" onclick="closeModal()" 
                       class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
-                Cancel
+                <i class="fas fa-times mr-2"></i>Cancel
               </button>
-              <button type="button" onclick="startTimelineWithSelectedProject()" 
+              <button type="button" onclick="startTimelineCreation()" 
                       class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
                       id="continue-timeline-btn" disabled>
                 <i class="fas fa-arrow-right"></i>
@@ -522,10 +656,7 @@ let timelineData = {
 
 let labourResources = { crew: [], equipment: [] };
 
-// Global variable to store all projects data
-let allProjectsData = [];
-
-// Show timeline project selection
+// Show timeline project selection - CORRECTED VERSION
 async function showTimelineProjectSelection() {
   console.log('📋 Loading timeline project selection...');
   
@@ -535,134 +666,114 @@ async function showTimelineProjectSelection() {
   document.getElementById('myprojects-modals').innerHTML = '';
   document.getElementById('myprojects-modals').appendChild(modalContent);
   
-  // Set default date to tomorrow
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
+  // Set default date to today
+  const today = new Date();
   const dateInput = document.getElementById('project-start-date');
   if (dateInput) {
-    dateInput.value = tomorrow.toISOString().split('T')[0];
+    dateInput.value = today.toISOString().split('T')[0];
+    updateStartDateExample();
   }
   
-  // Load ALL projects with details
-  console.log('🔄 Loading all projects with details...');
+  // Add event listener for date changes
+  if (dateInput) {
+    dateInput.addEventListener('change', updateStartDateExample);
+  }
+  
+  // Load ALL projects
+  console.log('🔄 Loading all projects...');
   
   google.script.run
-    .withSuccessHandler(function(projects) {
-      console.log('✅ All projects loaded:', projects.length);
+    .withSuccessHandler(function(response) {
+      console.log('✅ Raw response received:', typeof response, response);
       
-      const projectSelect = document.getElementById('timeline-project-select');
-      if (!projectSelect) {
-        console.error('Project select element not found');
+      // Parse JSON response
+      let projects = [];
+      try {
+        if (typeof response === 'string') {
+          projects = JSON.parse(response);
+        } else {
+          projects = response;
+        }
+      } catch (e) {
+        console.error('❌ Failed to parse projects JSON:', e);
+        showProjectsError('Failed to load projects data: ' + e.message);
         return;
       }
       
-      // Clear existing options
-      projectSelect.innerHTML = '<option value="">Select a project...</option>';
+      if (!Array.isArray(projects)) {
+        console.error('❌ Projects is not an array:', projects);
+        showProjectsError('Invalid projects data received');
+        return;
+      }
+      
+      console.log(`✅ Projects loaded: ${projects.length} projects`);
       
       // Store projects globally for quick access
-      window.allProjects = projects || [];
+      window.allProjects = projects;
+      document.getElementById('projects-count').textContent = projects.length;
       
-      // Add each project to dropdown
-      projects.forEach((project, index) => {
-        const option = document.createElement('option');
-        option.value = index; // Store the INDEX, not the ID
-        option.textContent = `${project.projectId} - ${project.clientName}`;
-        option.title = `${project.clientName} | ${project.projectAddress} | ${project.projectType} | ${project.areaSqFt} sq ft`;
-        projectSelect.appendChild(option);
-      });
-      
-      console.log(`📋 Added ${projects.length} projects to dropdown`);
-      
-      // Setup event listener for project selection
-      projectSelect.addEventListener('change', function() {
-        const selectedIndex = this.value;
-        
-        if (selectedIndex === '') {
-          // Clear if no selection
-          timelineData.projectId = '';
-          timelineData.projectDetails = null;
-          document.getElementById('project-details-preview').classList.add('hidden');
-          return;
-        }
-        
-        // Get the selected project from our stored array
-        const selectedProject = window.allProjects[selectedIndex];
-        
-        if (!selectedProject) {
-          console.error('Selected project not found at index:', selectedIndex);
-          return;
-        }
-        
-        console.log('🎯 Project selected:', selectedProject.projectId);
-        
-        // Store ALL project data in timelineData
-        timelineData.projectId = selectedProject.projectId;
-        timelineData.projectDetails = selectedProject;
-        
-        console.log('📌 All project data stored:', timelineData.projectDetails);
-        
-        // Show project details preview
-        const previewDiv = document.getElementById('project-details-preview');
-        previewDiv.classList.remove('hidden');
-        
-        // Update preview with ALL details
-        document.getElementById('preview-client').textContent = selectedProject.clientName || 'N/A';
-        document.getElementById('preview-address').textContent = selectedProject.projectAddress || 'N/A';
-        document.getElementById('preview-type').textContent = selectedProject.projectType || 'N/A';
-        document.getElementById('preview-area').textContent = (selectedProject.areaSqFt || 'N/A') + ' sq ft';
-        document.getElementById('preview-phone').textContent = selectedProject.phoneNumber || 'N/A';
-        document.getElementById('preview-supervisor').textContent = selectedProject.supervisorName || 'N/A';
-        
-        console.log('✅ Project preview updated');
-      });
+      // Populate projects table
+      populateProjectsTable(projects);
       
     })
     .withFailureHandler(function(error) {
       console.error('❌ Error loading projects:', error);
-      alert('Error loading projects: ' + error.message);
+      showProjectsError('Error loading projects: ' + error.message);
     })
-    .getAllProjectsWithDetails();
+    .getAllProjectsWithDetails(); // Use the corrected function
 }
 
-// Load all projects data
-async function loadAllProjectsData() {
-  try {
-    console.log('📋 Loading all projects data...');
-    
-    const projects = await google.script.run
-      .withSuccessHandler(function(projects) {
-        console.log('✅ All projects data loaded:', projects.length, 'projects');
-        allProjectsData = projects; // Store globally
-        populateProjectsTable(projects);
-        return projects;
-      })
-      .withFailureHandler(function(error) {
-        console.error('❌ Error loading projects:', error);
-        document.getElementById('projects-table-body').innerHTML = `
-          <tr>
-            <td colspan="7" class="px-4 py-4 text-center text-red-500">
-              Error loading projects: ${error.message}
-            </td>
-          </tr>
-        `;
-        return [];
-      })
-      .getAllProjectsData(); // We'll create this function next
-    
-  } catch (error) {
-    console.error('Error in loadAllProjectsData:', error);
+// Show projects error
+function showProjectsError(message) {
+  const tableBody = document.getElementById('projects-table-body');
+  if (tableBody) {
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="8" class="px-4 py-8 text-center text-red-500">
+          <i class="fas fa-exclamation-triangle text-xl mr-2"></i>
+          ${message}
+        </td>
+      </tr>
+    `;
   }
+  document.getElementById('projects-count').textContent = 'Error';
 }
 
-// Populate projects table
+// Update start date example
+function updateStartDateExample() {
+  const dateInput = document.getElementById('project-start-date');
+  if (!dateInput || !dateInput.value) return;
+  
+  const selectedDate = new Date(dateInput.value);
+  const projectStartDate = new Date(selectedDate);
+  projectStartDate.setDate(projectStartDate.getDate() + 1);
+  
+  const exampleElement = document.getElementById('project-start-example');
+  if (exampleElement) {
+    exampleElement.textContent = 
+      projectStartDate.toLocaleDateString('en-GB', { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      });
+  }
+  
+  // Update duration preview if project is selected
+  updateDurationPreview();
+}
+
+// Populate projects table - CORRECTED VERSION
 function populateProjectsTable(projects) {
   const tableBody = document.getElementById('projects-table-body');
   
   if (!projects || projects.length === 0) {
     tableBody.innerHTML = `
       <tr>
-        <td colspan="7" class="px-4 py-4 text-center text-gray-500">
-          No projects found. Please add projects first.
+        <td colspan="8" class="px-4 py-8 text-center text-gray-500">
+          <i class="fas fa-folder-open text-3xl text-gray-300 mb-3"></i>
+          <p class="text-gray-600">No projects found.</p>
+          <p class="text-sm text-gray-500 mt-1">Add projects first to create timelines.</p>
         </td>
       </tr>
     `;
@@ -672,35 +783,58 @@ function populateProjectsTable(projects) {
   let tableHTML = '';
   
   projects.forEach((project, index) => {
+    // Format timestamp
+    let timestamp = '';
+    if (project.timestamp) {
+      if (project.timestamp instanceof Date || (typeof project.timestamp === 'string' && project.timestamp.includes('Date'))) {
+        try {
+          const date = new Date(project.timestamp);
+          timestamp = date.toLocaleDateString('en-GB');
+        } catch (e) {
+          timestamp = String(project.timestamp).split(' ')[0] || '';
+        }
+      } else {
+        timestamp = String(project.timestamp).split(' ')[0] || '';
+      }
+    }
+    
     tableHTML += `
-      <tr class="hover:bg-gray-50 cursor-pointer ${index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}" 
+      <tr class="hover:bg-gray-50 transition-colors cursor-pointer" 
           onclick="selectProjectForTimeline(${index})"
-          id="project-row-${index}">
-        <td class="px-4 py-4 whitespace-nowrap">
+          id="project-row-${index}"
+          data-project-index="${index}">
+        <td class="px-4 py-4 whitespace-nowrap text-center">
           <input type="radio" name="project-selection" value="${index}" 
                  class="h-4 w-4 text-blue-600" 
                  onchange="selectProjectForTimeline(${index})"
                  id="project-radio-${index}">
         </td>
         <td class="px-4 py-4 whitespace-nowrap">
-          <span class="font-medium text-gray-900">${project.UniqueID || project.projectId || 'N/A'}</span>
+          <span class="font-mono font-bold text-blue-700" title="${project.projectId || project.uniqueId || 'N/A'}">
+            ${project.projectId || project.uniqueId || 'N/A'}
+          </span>
         </td>
         <td class="px-4 py-4">
-          <div class="text-sm text-gray-900">${project.ClientName || project.clientName || 'N/A'}</div>
+          <div class="text-sm font-medium text-gray-900">${project.clientName || 'N/A'}</div>
         </td>
         <td class="px-4 py-4">
-          <div class="text-sm text-gray-900 truncate max-w-xs">${project.ProjectAddress || project.projectAddress || 'N/A'}</div>
+          <div class="text-sm text-gray-900 truncate max-w-xs" title="${project.projectAddress || ''}">
+            ${project.projectAddress || 'N/A'}
+          </div>
         </td>
         <td class="px-4 py-4 whitespace-nowrap">
-          <span class="px-2 py-1 text-xs rounded-full ${getTypeBadgeClass(project.Type || project.projectType)}">
-            ${project.Type || project.projectType || 'N/A'}
+          <span class="px-3 py-1 text-xs rounded-full ${getTypeBadgeClass(project.projectType)}">
+            ${project.projectType || 'N/A'}
           </span>
         </td>
         <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
-          ${project['Area Sq Ft'] || project.areaSqFt || 'N/A'}
+          ${project.areaSqFt ? `${project.areaSqFt} sq ft` : 'N/A'}
         </td>
         <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
-          ${project['Supervisor Name'] || project.supervisorName || 'N/A'}
+          ${project.supervisorName || 'N/A'}
+        </td>
+        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+          ${timestamp || 'N/A'}
         </td>
       </tr>
     `;
@@ -709,73 +843,6 @@ function populateProjectsTable(projects) {
   tableBody.innerHTML = tableHTML;
 }
 
-// Select project for timeline
-function selectProjectForTimeline(index) {
-  const project = allProjectsData[index];
-  if (!project) return;
-  
-  // Update radio button
-  document.querySelectorAll('input[name="project-selection"]').forEach(radio => {
-    radio.checked = false;
-  });
-  document.getElementById(`project-radio-${index}`).checked = true;
-  
-  // Update selected row style
-  document.querySelectorAll('#projects-table-body tr').forEach(row => {
-    row.classList.remove('bg-blue-50', 'border-l-4', 'border-blue-500');
-  });
-  document.getElementById(`project-row-${index}`).classList.add('bg-blue-50', 'border-l-4', 'border-blue-500');
-  
-  // Show selected project preview
-  const previewDiv = document.getElementById('selected-project-preview');
-  previewDiv.classList.remove('hidden');
-  
-  // Fill preview data
-  document.getElementById('selected-project-id').textContent = project.UniqueID || project.projectId || 'N/A';
-  document.getElementById('selected-client-name').textContent = project.ClientName || project.clientName || 'N/A';
-  document.getElementById('selected-project-address').textContent = project.ProjectAddress || project.projectAddress || 'N/A';
-  document.getElementById('selected-project-type').textContent = project.Type || project.projectType || 'N/A';
-  document.getElementById('selected-area-sqft').textContent = (project['Area Sq Ft'] || project.areaSqFt || 'N/A') + ' sq ft';
-  
-  // Store selected project in timelineData
-  timelineData.projectId = project.UniqueID || project.projectId;
-  timelineData.projectDetails = project;
-  
-  console.log('✅ Project selected:', timelineData.projectDetails);
-  
-  // Enable continue button
-  document.getElementById('continue-timeline-btn').disabled = false;
-}
-
-// Start timeline with selected project
-function startTimelineWithSelectedProject() {
-  const startDateInput = document.getElementById('project-start-date');
-  
-  console.log('=== STARTING TIMELINE WITH SELECTED PROJECT ===');
-  console.log('Selected project:', timelineData.projectDetails);
-  console.log('Project ID:', timelineData.projectId);
-  
-  if (!timelineData.projectDetails) {
-    alert('Please select a project first');
-    return;
-  }
-  
-  if (!startDateInput || !startDateInput.value) {
-    alert('Please select a start date');
-    return;
-  }
-  
-  // Store start date (add 1 day as per requirements)
-  const startDate = new Date(startDateInput.value);
-  startDate.setDate(startDate.getDate() + 1);
-  timelineData.startDate = startDate;
-  
-  console.log('✅ All data ready:', timelineData);
-  
-  // Close current modal and open timeline creation
-  closeModal();
-  loadTimelineCreationForm();
-}
 
 // Initialize function that will be called from Index.html
 function initMyProjectsView() {
@@ -785,11 +852,7 @@ function initMyProjectsView() {
 }
 
 function setupMyProjectsEventListeners() {
-  console.log('Setting up My Projects event listeners');
-  
-  // File upload preview - this will only work for elements already in DOM
-  // For modal elements, we'll use setupFilePreview() after cloning
-  
+  console.log('Setting up My Projects event listeners');  
   // Also add event listener for the drawings file input if it exists
   const existingFileInput = document.getElementById('drawingsFile');
   if (existingFileInput) {
@@ -954,12 +1017,12 @@ function setupFilePreview() {
   }
 }
 
-
+/* //Nilesh Chat Double  showTimelineProjectSelection
 function showTimelineProjectSelection() {
   // TODO: Implement timeline project selection
   alert('Timeline creation feature coming soon!');
 }
-
+*/
 
 function createTimelineForProject(projectId) {
   // TODO: Directly start timeline for specific project
@@ -1036,156 +1099,6 @@ function toBase64(file) {
   });
 }
 
-////NILESH
-
-
-// Show timeline project selection
-async function showTimelineProjectSelection() {
-  // Load projects for selection
-  const projects = await google.script.run.withSuccessHandler(projects => {
-    const select = document.getElementById('timeline-project-select');
-    if (select) {
-      select.innerHTML = '<option value="">Select a project...</option>';
-      projects.forEach(project => {
-        const option = document.createElement('option');
-        option.value = project.projectId;
-        option.textContent = `${project.projectId} - ${project.clientName}`;
-        select.appendChild(option);
-      });
-    }
-    return projects;
-  }).getAllProjectsWithDetails();
-  
-  // Load modal template
-  const template = document.getElementById('timeline-project-selection-template');
-  const modalContent = template.content.cloneNode(true);
-  document.getElementById('myprojects-modals').innerHTML = '';
-  document.getElementById('myprojects-modals').appendChild(modalContent);
-  
-  // Setup event listeners
-  const projectSelect = document.getElementById('timeline-project-select');
-  if (projectSelect) {
-    projectSelect.addEventListener('change', function() {
-      const projectId = this.value;
-      console.log('🎯 Project selected from dropdown:', projectId);
-      
-      if (projectId) {
-        // Store project ID immediately
-        timelineData.projectId = projectId;
-        console.log('📌 Stored projectId in timelineData:', timelineData.projectId);
-        
-        // Show loading state
-        document.getElementById('project-details-preview').classList.add('hidden');
-        const previewDiv = document.getElementById('project-details-preview');
-        const originalHTML = previewDiv.innerHTML;
-        previewDiv.innerHTML = `
-          <div class="p-4">
-            <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto mb-2"></div>
-            <p class="text-center text-sm text-gray-600">Loading project details...</p>
-          </div>
-        `;
-        previewDiv.classList.remove('hidden');
-        
-        console.log('📞 Calling getProjectDetails for:', projectId);
-        
-        // Call Google Apps Script function with proper callbacks
-        // 📞 Calling getProjectDetails for:', projectId
-        google.script.run
-          .withSuccessHandler(function(details) {
-            console.log('📄 SUCCESS: Project details received:', details);
-            
-            if (!details) {
-              console.error('❌ ERROR: getProjectDetails returned null/undefined');
-              alert('Error: Could not load project details. The project might not exist.');
-              return;
-            }
-            
-            // Update UI
-            document.getElementById('project-details-preview').classList.remove('hidden');
-            document.getElementById('preview-client').textContent = details.clientName || 'N/A';
-            document.getElementById('preview-address').textContent = details.projectAddress || 'N/A';
-            document.getElementById('preview-type').textContent = details.projectType || 'N/A';
-            document.getElementById('preview-area').textContent = (details.areaSqFt || 'N/A') + ' sq ft';
-            
-            // Store in timelineData
-            timelineData.projectDetails = details;
-            console.log('✅ SUCCESS: Project details stored in timelineData:', timelineData.projectDetails);
-          })
-          .withFailureHandler(function(error) {
-            console.error('❌ FAILURE: Error fetching project details:', error);
-            alert('Error loading project details: ' + error.message);
-          })
-          .getProjectDetails(projectId);
-          
-        console.log('📋 Request sent to server, waiting for callback...');
-        
-      } else {
-        // Clear data if no project selected
-        timelineData.projectId = '';
-        timelineData.projectDetails = null;
-        document.getElementById('project-details-preview').classList.add('hidden');
-      }
-    });
-  }
-  
-  // Set default date to tomorrow
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const dateInput = document.getElementById('project-start-date');
-  if (dateInput) {
-    dateInput.value = tomorrow.toISOString().split('T')[0];
-  }
-}
-
-// Start timeline creation
-// Start timeline creation
-function startTimelineCreation() {
-  const projectSelect = document.getElementById('timeline-project-select');
-  const startDateInput = document.getElementById('project-start-date');
-  
-  console.log('=== START TIMELINE CREATION ===');
-  
-  if (!projectSelect || projectSelect.value === '') {
-    alert('Please select a project');
-    return;
-  }
-  
-  if (!startDateInput || !startDateInput.value) {
-    alert('Please select a start date');
-    return;
-  }
-  
-  // Get the selected project index
-  const selectedIndex = projectSelect.value;
-  const selectedProject = window.allProjects[selectedIndex];
-  
-  if (!selectedProject) {
-    console.error('Selected project not found at index:', selectedIndex);
-    alert('Error: Project data not found. Please select again.');
-    return;
-  }
-  
-  // Verify we have project data
-  if (!timelineData.projectDetails || timelineData.projectId !== selectedProject.projectId) {
-    console.log('📌 Loading project data from stored array...');
-    timelineData.projectId = selectedProject.projectId;
-    timelineData.projectDetails = selectedProject;
-  }
-  
-  console.log('✅ Project data confirmed:', timelineData.projectDetails);
-  
-  // Store start date (add 1 day as per requirements)
-  const startDate = new Date(startDateInput.value);
-  startDate.setDate(startDate.getDate() + 1);
-  timelineData.startDate = startDate;
-  
-  console.log('📅 Project Start Date:', timelineData.startDate);
-  console.log('🏗️ Project:', timelineData.projectId, '-', timelineData.projectDetails.clientName);
-  
-  // Close current modal and open timeline creation
-  closeModal();
-  loadTimelineCreationForm();
-}
 
 // Load timeline creation form
 async function loadTimelineCreationForm() {
@@ -1360,7 +1273,6 @@ function updateStepIndicator(currentStep) {
 }
 
 // Load tasks step
-// Load tasks step
 async function loadTasksStep() {
   const container = document.getElementById('phases-tasks-container');
   if (!container) return;
@@ -1461,7 +1373,6 @@ function renderTasksStep(container) {
   });
 }
 
-// Helper function to generate task HTML
 // Helper function to generate task HTML
 function generateTaskHTML(phaseIndex, tasks, resources) {
   // Ensure resources exist
@@ -1649,7 +1560,6 @@ function updateEquipmentCount(phaseIndex, taskIndex, equipmentName, count) {
 }
 
 // Add task to phase
-// Add task to phase
 function addTaskToPhase(phaseIndex) {
   console.log('=== ADD TASK DEBUG ===');
   console.log('Current timelineData.projectId:', timelineData.projectId);
@@ -1768,7 +1678,6 @@ function updateDependenciesDropdown(phaseIndex, taskIndex) {
 }
 
 // Remove task
-// Remove task
 function removeTask(phaseIndex, taskIndex) {
   if (confirm('Are you sure you want to remove this task?')) {
     if (timelineData.selectedPhases[phaseIndex] && 
@@ -1789,8 +1698,6 @@ function removeTask(phaseIndex, taskIndex) {
     }
   }
 }
-
-// Generate timeline summary
 // Generate timeline summary
 function generateTimelineSummary() {
   // Update summary info - ADD PROJECT ID HERE
@@ -1935,7 +1842,6 @@ async function saveTimeline() {
 }
 
 // Calculate final timeline with all required fields
-// Calculate final timeline with all required fields
 function calculateFinalTimeline(timelineData) {
   console.log('=== CALCULATE FINAL TIMELINE DEBUG ===');
   console.log('Input timelineData:', timelineData);
@@ -2029,20 +1935,6 @@ function calculateFinalTimeline(timelineData) {
   return tasks;
 }
 
-// Debug function to check resources
-async function debugCheckResources() {
-  const resources = await google.script.run
-    .withSuccessHandler(resources => {
-      console.log('Resources received:', resources);
-      console.log('Type:', typeof resources);
-      console.log('Crew exists:', 'crew' in resources);
-      console.log('Crew value:', resources.crew);
-      console.log('Crew is array:', Array.isArray(resources.crew));
-      return resources;
-    })
-    .getLabourResources();
-}
-
 
 // Update dependencies display
 function updateDependenciesDisplay(phaseIndex, taskIndex) {
@@ -2109,33 +2001,397 @@ function toggleDependency(phaseIndex, taskIndex, taskCode, isChecked) {
   }
 }
 
-// Add this function for debugging
-function checkTimelineData() {
-  console.log('=== CHECK TIMELINE DATA ===');
-  console.log('timelineData:', timelineData);
-  console.log('projectId:', timelineData.projectId);
-  console.log('projectDetails:', timelineData.projectDetails);
-  console.log('projectDetails type:', typeof timelineData.projectDetails);
+// Populate projects table - UPDATED
+function populateProjectsTable(projects) {
+  const tableBody = document.getElementById('projects-table-body');
   
-  if (timelineData.projectDetails) {
-    console.log('Client Name:', timelineData.projectDetails.clientName);
-    console.log('Project Address:', timelineData.projectDetails.projectAddress);
+  if (!projects || projects.length === 0) {
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="8" class="px-4 py-4 text-center text-gray-500">
+          No projects found. Please add projects first.
+        </td>
+      </tr>
+    `;
+    return;
   }
   
-  // Test getting project details directly
-  if (timelineData.projectId) {
-    google.script.run
-      .withSuccessHandler(details => {
-        console.log('Direct getProjectDetails result:', details);
-        console.log('Client Name from direct call:', details?.clientName);
-      })
-      .getProjectDetails(timelineData.projectId);
+  let tableHTML = '';
+  
+  projects.forEach((project, index) => {
+    // Format timestamp
+    let timestamp = '';
+    if (project.timestamp) {
+      if (project.timestamp instanceof Date) {
+        timestamp = project.timestamp.toLocaleDateString('en-GB');
+      } else if (typeof project.timestamp === 'string') {
+        timestamp = project.timestamp.split(' ')[0];
+      }
+    }
+    
+    tableHTML += `
+      <tr class="hover:bg-gray-50 transition-colors" 
+          onclick="selectProjectForTimeline(${index})"
+          id="project-row-${index}"
+          data-project-index="${index}">
+        <td class="px-4 py-4 whitespace-nowrap text-center">
+          <input type="radio" name="project-selection" value="${index}" 
+                 class="h-4 w-4 text-blue-600" 
+                 onchange="selectProjectForTimeline(${index})"
+                 id="project-radio-${index}">
+        </td>
+        <td class="px-4 py-4 whitespace-nowrap">
+          <span class="font-mono font-bold text-blue-700">${project.projectId || 'N/A'}</span>
+        </td>
+        <td class="px-4 py-4">
+          <div class="text-sm font-medium text-gray-900">${project.clientName || 'N/A'}</div>
+        </td>
+        <td class="px-4 py-4">
+          <div class="text-sm text-gray-900 truncate max-w-xs" title="${project.projectAddress || ''}">
+            ${project.projectAddress || 'N/A'}
+          </div>
+        </td>
+        <td class="px-4 py-4 whitespace-nowrap">
+          <span class="px-3 py-1 text-xs rounded-full ${getTypeBadgeClass(project.projectType)}">
+            ${project.projectType || 'N/A'}
+          </span>
+        </td>
+        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
+          ${project.areaSqFt ? `${project.areaSqFt} sq ft` : 'N/A'}
+        </td>
+        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
+          ${project.supervisorName || 'N/A'}
+        </td>
+        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+          ${timestamp || 'N/A'}
+        </td>
+      </tr>
+    `;
+  });
+  
+  tableBody.innerHTML = tableHTML;
+}
+
+// Select project for timeline - CORRECTED VERSION
+function selectProjectForTimeline(index) {
+  console.log('🎯 Selecting project at index:', index);
+  
+  if (!window.allProjects || !window.allProjects[index]) {
+    console.error('Project not found at index:', index);
+    alert('Error: Project data not found.');
+    return;
+  }
+  
+  const project = window.allProjects[index];
+  
+  // Update radio button
+  document.querySelectorAll('input[name="project-selection"]').forEach(radio => {
+    radio.checked = false;
+  });
+  document.getElementById(`project-radio-${index}`).checked = true;
+  
+  // Update selected row style
+  document.querySelectorAll('#projects-table-body tr').forEach(row => {
+    row.classList.remove('bg-blue-50', 'border-l-4', 'border-blue-500');
+    row.classList.add('hover:bg-gray-50');
+  });
+  
+  const selectedRow = document.getElementById(`project-row-${index}`);
+  if (selectedRow) {
+    selectedRow.classList.add('bg-blue-50', 'border-l-4', 'border-blue-500');
+    selectedRow.classList.remove('hover:bg-gray-50');
+  }
+  
+  // Show selected project preview
+  const previewDiv = document.getElementById('selected-project-preview');
+  previewDiv.classList.remove('hidden');
+  
+  // Fill preview data - use correct property names
+  const projectId = project.projectId || project.uniqueId || 'N/A';
+  document.getElementById('selected-project-id-badge').textContent = projectId;
+  document.getElementById('selected-client-name').textContent = project.clientName || 'N/A';
+  document.getElementById('selected-project-address').textContent = project.projectAddress || 'N/A';
+  document.getElementById('selected-project-type').textContent = project.projectType || 'N/A';
+  document.getElementById('selected-area-sqft').textContent = project.areaSqFt ? `${project.areaSqFt} sq ft` : 'N/A';
+  document.getElementById('selected-supervisor').textContent = project.supervisorName || 'N/A';
+  document.getElementById('selected-phone').textContent = project.phoneNumber || 'N/A';
+  
+  // Store selected project in timelineData
+  timelineData.projectId = projectId;
+  timelineData.projectDetails = project;
+  
+  console.log('✅ Project selected and stored:', timelineData.projectId);
+  console.log('Project details:', timelineData.projectDetails);
+  
+  // Enable continue button
+  document.getElementById('continue-timeline-btn').disabled = false;
+  
+  // Update duration preview
+  updateDurationPreview();
+}
+
+// Update duration preview
+function updateDurationPreview() {
+  const startDateInput = document.getElementById('project-start-date');
+  if (!startDateInput || !startDateInput.value) return;
+  
+  const startDate = new Date(startDateInput.value);
+  const projectStart = new Date(startDate);
+  projectStart.setDate(projectStart.getDate() + 1); // Day 1 is tomorrow
+  
+  const previewElement = document.getElementById('duration-preview');
+  if (previewElement) {
+    previewElement.innerHTML = `
+      <div class="space-y-1">
+        <div class="flex justify-between">
+          <span class="text-gray-600">Day 0 (Start Date):</span>
+          <span class="font-medium">${startDate.toLocaleDateString('en-GB')}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Day 1 (Project Start):</span>
+          <span class="font-medium text-blue-600">${projectStart.toLocaleDateString('en-GB')}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Project ID:</span>
+          <span class="font-medium font-mono">${timelineData.projectId || 'Not selected'}</span>
+        </div>
+      </div>
+    `;
   }
 }
 
-// Add this button temporarily to your HTML:
-// <button onclick="checkTimelineData()" class="fixed bottom-10 right-4 bg-purple-500 text-white p-2 rounded-lg z-50">
-//   Check Timeline Data
-// </button>
+// Start timeline creation - CORRECTED VERSION
+function startTimelineCreation() {
+  console.log('=== STARTING TIMELINE CREATION ===');
+  
+  // Validate project selection
+  if (!timelineData.projectId || !timelineData.projectDetails) {
+    alert('Please select a project first');
+    return;
+  }
+  
+  const startDateInput = document.getElementById('project-start-date');
+  if (!startDateInput || !startDateInput.value) {
+    alert('Please select a start date');
+    return;
+  }
+  
+  console.log('📋 Selected Project:', timelineData.projectDetails);
+  console.log('📅 Project ID:', timelineData.projectId);
+  
+  // Store start date (Day 0) - actual project starts on Day 1 (tomorrow)
+  const startDate = new Date(startDateInput.value);
+  timelineData.startDate = startDate;
+  
+  console.log('📅 Timeline Start Date (Day 0):', timelineData.startDate.toLocaleDateString('en-GB'));
+  
+  // Verify data is complete
+  if (!timelineData.projectId || !timelineData.projectDetails.clientName) {
+    console.error('❌ Incomplete project data:', timelineData);
+    alert('Error: Project data is incomplete. Please select the project again.');
+    return;
+  }
+  
+  console.log('✅ All data ready for timeline creation');
+  console.log('Project:', timelineData.projectId, '-', timelineData.projectDetails.clientName);
+  console.log('Start Date:', timelineData.startDate.toLocaleDateString('en-GB'));
+  
+  // Close current modal and open timeline creation
+  closeModal();
+  setTimeout(() => {
+    loadTimelineCreationForm();
+  }, 300);
+}
 
-</script>
+// Helper function to get type badge class
+function getTypeBadgeClass(type) {
+  switch(type) {
+    case 'Commercial': return 'bg-blue-100 text-blue-800 border border-blue-200';
+    case 'Resident': return 'bg-green-100 text-green-800 border border-green-200';
+    case 'Farm House': return 'bg-amber-100 text-amber-800 border border-amber-200';
+    default: return 'bg-gray-100 text-gray-800 border border-gray-200';
+  }
+}
+
+
+<!--- //////ADd ////////<///script>  tag abov this Line ///////////////////DEBUG CODE CHAT 44 --->
+
+// TEST FUNCTIONS - Add at the end of script tag
+
+let testResults = null;
+
+function showTestModal() {
+  const template = document.getElementById('test-projects-modal-template');
+  const modalContent = template.content.cloneNode(true);
+  document.getElementById('myprojects-modals').innerHTML = '';
+  document.getElementById('myprojects-modals').appendChild(modalContent);
+}
+
+function closeTestModal() {
+  document.getElementById('myprojects-modals').innerHTML = '';
+}
+
+async function runTest(functionName) {
+  console.log(`🧪 Running test: ${functionName}`);
+  
+  // Show loading
+  document.getElementById('test-loading').classList.remove('hidden');
+  document.getElementById('test-results').classList.add('hidden');
+  document.getElementById('test-error').classList.add('hidden');
+  document.getElementById('test-welcome').classList.add('hidden');
+  
+  try {
+    let result;
+    
+    if (functionName === 'testGetAllProjectsWithDetails') {
+      // Use our debug function
+      result = await google.script.run
+        .withSuccessHandler(handleTestResult)
+        .withFailureHandler(handleTestError)
+        .testGetAllProjectsWithDetails();
+    } else {
+      // Use existing function
+      result = await google.script.run
+        .withSuccessHandler(handleTestResult)
+        .withFailureHandler(handleTestError)
+        [functionName]();
+    }
+    
+    testResults = result;
+    
+  } catch (error) {
+    handleTestError(error);
+  }
+}
+
+function handleTestResult(result) {
+  console.log('🧪 Raw test result:', result);
+  
+  document.getElementById('test-loading').classList.add('hidden');
+  
+  // Parse JSON if it's a string
+  let parsedResult;
+  try {
+    if (typeof result === 'string') {
+      parsedResult = JSON.parse(result);
+    } else {
+      parsedResult = result;
+    }
+  } catch (e) {
+    console.error('Failed to parse result as JSON:', e);
+    showTestError('Failed to parse response: ' + e.message);
+    return;
+  }
+  
+  if (parsedResult.success === false) {
+    showTestError(parsedResult.message || 'Test failed');
+    return;
+  }
+  
+  // Show results
+  const resultsDiv = document.getElementById('test-results');
+  resultsDiv.classList.remove('hidden');
+  
+  // Get data - handle both direct array and wrapped in data property
+  let data = parsedResult.data || parsedResult;
+  let message = parsedResult.message || 'Test completed successfully';
+  
+  // Ensure data is an array
+  if (!Array.isArray(data)) {
+    data = [];
+  }
+  
+  // Format results
+  resultsDiv.innerHTML = `
+    <div class="mb-4">
+      <div class="flex items-center mb-2">
+        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+        <span class="font-semibold text-green-700">${message}</span>
+      </div>
+      ${parsedResult.debug ? `
+        <div class="bg-gray-50 p-3 rounded text-sm mb-3">
+          <p class="font-medium">Debug Info:</p>
+          <ul class="mt-1 space-y-1">
+            <li>Total rows in sheet: ${parsedResult.debug.totalRows || 'N/A'}</li>
+            <li>Headers: ${JSON.stringify(parsedResult.debug.headers || [])}</li>
+          </ul>
+        </div>
+      ` : ''}
+    </div>
+    
+    <div class="border border-gray-200 rounded overflow-hidden">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-100">
+          <tr>
+            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500">#</th>
+            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500">Unique ID</th>
+            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500">Client Name</th>
+            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500">Address</th>
+            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500">Type</th>
+            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500">Area</th>
+            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500">Supervisor</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          ${data.length > 0 ? 
+            data.map((project, index) => `
+              <tr class="hover:bg-gray-50">
+                <td class="px-3 py-2 text-sm">${index + 1}</td>
+                <td class="px-3 py-2 text-sm font-mono font-medium text-blue-700">
+                  ${project.uniqueId || project.projectId || 'N/A'}
+                </td>
+                <td class="px-3 py-2 text-sm">${project.clientName || 'N/A'}</td>
+                <td class="px-3 py-2 text-sm truncate max-w-xs" title="${project.projectAddress || ''}">
+                  ${project.projectAddress || 'N/A'}
+                </td>
+                <td class="px-3 py-2 text-sm">
+                  <span class="px-2 py-1 text-xs rounded ${getTypeBadgeClass(project.projectType)}">
+                    ${project.projectType || 'N/A'}
+                  </span>
+                </td>
+                <td class="px-3 py-2 text-sm">${project.areaSqFt || 'N/A'}</td>
+                <td class="px-3 py-2 text-sm">${project.supervisorName || 'N/A'}</td>
+              </tr>
+            `).join('') : 
+            `<tr><td colspan="7" class="px-3 py-4 text-center text-gray-500">No projects found</td></tr>`
+          }
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="mt-4 text-sm text-gray-600">
+      <p>Found ${data.length} projects</p>
+    </div>
+  `;
+  
+  // Show raw data
+  document.getElementById('raw-data-output').textContent = 
+    JSON.stringify(parsedResult, null, 2);
+}
+
+function handleTestError(error) {
+  console.error('🧪 Test error:', error);
+  
+  document.getElementById('test-loading').classList.add('hidden');
+  showTestError(error.message || 'Unknown error occurred');
+  
+  // Show raw error in output
+  document.getElementById('raw-data-output').textContent = 
+    `ERROR: ${error.message}\n\n${error.stack || ''}`;
+}
+
+function showTestError(message) {
+  const errorDiv = document.getElementById('test-error');
+  errorDiv.classList.remove('hidden');
+  errorDiv.innerHTML = `
+    <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+      <div class="flex items-center">
+        <i class="fas fa-exclamation-triangle text-red-500 mr-2"></i>
+        <span class="font-semibold text-red-700">Test Failed</span>
+      </div>
+      <p class="mt-2 text-red-600">${message}</p>
+    </div>
+  `;
+}
+
+</script> 
