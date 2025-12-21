@@ -1,6 +1,5 @@
 // MAIN CODE.GS - Consolidated Backend
 
-// ==================== CONFIGURATION ====================
 const CONFIG = {
   SHEET_NAME: 'Master_Sheet',
   DRIVE_FOLDERS: {
@@ -10,7 +9,7 @@ const CONFIG = {
   ROLES: ['admin', 'manager', 'user']
 };
 
-// ==================== MAIN APP ENTRY ====================
+//MAIN APP ENTRY 
 function doGet() {
   return HtmlService.createTemplateFromFile('index')
     .evaluate()
@@ -18,8 +17,6 @@ function doGet() {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1.0')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
-
-// In MAIN CODE.gs, update the include function:
 
 function include(filename) {
   try {
@@ -30,7 +27,7 @@ function include(filename) {
   }
 }
 
-// ==================== AUTHENTICATION ====================
+// AUTHENTICATION 
 function authenticateUser(userId, password) {
   console.log('Auth attempt for:', userId);
   
@@ -92,8 +89,6 @@ function authenticateUser(userId, password) {
   };
 }
 
-// In MAIN CODE.gs, update getAssignedProjects:
-/*
 function getAssignedProjects(supervisorName) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName('Projects_Data');
@@ -108,70 +103,6 @@ function getAssignedProjects(supervisorName) {
   
   console.log(`Looking for projects assigned to: "${supervisorName}"`);
   console.log(`Total rows in sheet: ${data.length}`);
-  
-  // Your sheet headers show Supervisor Name at index 8 (Column I)
-  // [0] = Unique ID, [1] = Timestamp, [2] = Client Name, [3] = Project Address,
-  // [4] = Phone No., [5] = Drawings, [6] = Type, [7] = Area Sq Ft, [8] = Supervisor Name
-  
-  for (let i = 1; i < data.length; i++) {
-    const row = data[i];
-    const rowSupervisor = row[8]; // Column I (Supervisor Name)
-    
-    // Debug log for first few rows
-    if (i <= 3) {
-      console.log(`Row ${i} preview - Supervisor: "${rowSupervisor}"`);
-    }
-    
-    if (rowSupervisor && rowSupervisor.toString().trim() === supervisorName.toString().trim()) {
-      console.log(`✅ Match found in row ${i}: ${row[2]} - ${row[3]}`);
-      
-      projects.push({
-        id: row[0] || `project-${i}-${Date.now()}`, // Use Unique ID or generate one
-        clientName: row[2] || 'Unknown Client',
-        siteAddress: row[3] || 'No Address',
-        phone: row[4] || '',
-        type: row[6] || '',
-        area: row[7] || '',
-        rawData: row // For debugging
-      });
-    }
-  }
-  
-  console.log(`Found ${projects.length} projects for "${supervisorName}"`);
-  
-  // If no projects found, return at least one dummy project for testing
-  if (projects.length === 0) {
-    console.log(`⚠️ No projects found for "${supervisorName}". Adding default project.`);
-    projects.push({
-      id: 'default-project',
-      clientName: supervisorName + "'s Project",
-      siteAddress: 'Default Site Address',
-      phone: 'N/A',
-      type: 'Default',
-      area: 'N/A'
-    });
-  }
-  
-  return projects;
-}
-
-*/
-function getAssignedProjects(supervisorName) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName('Projects_Data');
-  
-  if (!sheet) {
-    console.error('Projects_Data sheet not found!');
-    return [];
-  }
-  
-  const data = sheet.getDataRange().getValues();
-  const projects = [];
-  
-  console.log(`Looking for projects assigned to: "${supervisorName}"`);
-  console.log(`Total rows in sheet: ${data.length}`);
-  
-  // Your sheet headers show Supervisor Name at index 8 (Column I)
   
   for (let i = 1; i < data.length; i++) {
     const row = data[i];
@@ -206,7 +137,7 @@ function getAssignedProjects(supervisorName) {
   
   return projects;
 }
-// ==================== MANPOWER FUNCTIONS ====================
+// MANPOWER FUNCTIONS 
 function getLabourTypes() {
   try {
     console.log('📋 Fetching labour types...');
@@ -219,7 +150,7 @@ function getLabourTypes() {
       return [];
     }
     
-    // Get column A data
+    //column A data
     const lastRow = sheet.getLastRow();
     if (lastRow < 2) {
       console.log('No labour data found');
@@ -251,8 +182,6 @@ function getLabourTypes() {
   }
 }
 
-
-
 function saveManpowerData(data) {
   try {
     console.log('💾 Saving manpower data for:', data.userId);
@@ -281,9 +210,6 @@ function saveManpowerData(data) {
     
     // Create a row with empty values for all columns
     const rowData = new Array(Math.max(lastCol, 3)).fill("");
-    
-    // CRITICAL FIX: Set Timestamp, UserID, and ProjectID in CORRECT columns
-    // Find the exact column positions
     
     // Method 1: Try common column names for timestamp
     let timestampSet = false;
@@ -509,7 +435,7 @@ function updateManpowerHeaders(labourTypes, sheet) {
   }
 }
 
-// ==================== WORK UPDATE FUNCTIONS ====================
+//  WORK UPDATE FUNCTIONS 
 function saveWorkUpdate(data) {
   const folder = DriveApp.getFolderById(CONFIG.DRIVE_FOLDERS.WORK_UPDATE);
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -538,7 +464,7 @@ function saveWorkUpdate(data) {
   return { status: 'success', message: 'Work update saved' };
 }
 
-// ==================== STOCK FUNCTIONS ====================
+// STOCK FUNCTIONS 
 function saveStockEntry(data) {
   try {
     console.log('📦 Saving stock entry:', data.stockType);
@@ -662,7 +588,7 @@ function saveStockEntry(data) {
   }
 }
 
-// ==================== DASHBOARD DATA ====================
+//  DASHBOARD DATA 
 function getDashboardData(userId, role) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const today = new Date();
@@ -708,7 +634,7 @@ function getDashboardData(userId, role) {
   };
 }
 
-// ==================== ADMIN FUNCTIONS ====================
+//  ADMIN FUNCTIONS 
 function getAllUsers() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName('Users_Login');
@@ -734,88 +660,6 @@ function updateUserRole(userId, newRole) {
   }
   return { status: 'error', message: 'User not found' };
 }
-
-
-
-
-// =====================DEBUG COde==============
-
-// Add this function to MAIN CODE.gs
-
-function debugApp() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheets = ss.getSheets();
-  const sheetInfo = sheets.map(sheet => ({
-    name: sheet.getName(),
-    rows: sheet.getLastRow(),
-    cols: sheet.getLastColumn()
-  }));
-  
-  // Check Users_Login sheet structure
-  const usersSheet = ss.getSheetByName('Users_Login');
-  let usersHeader = [];
-  if (usersSheet) {
-    usersHeader = usersSheet.getRange(1, 1, 1, usersSheet.getLastColumn()).getValues()[0];
-  }
-  
-  // Check Projects_Data sheet structure
-  const projectsSheet = ss.getSheetByName('Projects_Data');
-  let projectsHeader = [];
-  if (projectsSheet) {
-    projectsHeader = projectsSheet.getRange(1, 1, 1, projectsSheet.getLastColumn()).getValues()[0];
-  }
-  
-  return {
-    sheets: sheetInfo,
-    usersHeader: usersHeader,
-    projectsHeader: projectsHeader,
-    testUsers: usersSheet ? usersSheet.getRange(2, 1, Math.min(5, usersSheet.getLastRow()-1), 4).getValues() : []
-  };
-}
-
-
-// Add to MAIN CODE.gs:
-
-function cleanupProjectsSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName('Projects_Data');
-  
-  if (!sheet) {
-    return 'Projects_Data sheet not found';
-  }
-  
-  const lastCol = sheet.getLastColumn();
-  const lastRow = sheet.getLastRow();
-  
-  console.log(`Current sheet: ${lastRow} rows, ${lastCol} columns`);
-  
-  // Check what data is in each column
-  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
-  console.log('Current headers:', headers);
-  
-  // Find the last column with data in header row
-  let lastDataCol = 0;
-  for (let i = 0; i < headers.length; i++) {
-    if (headers[i] && headers[i].toString().trim() !== '') {
-      lastDataCol = i + 1; // Convert to 1-indexed
-    }
-  }
-  
-  console.log(`Last column with header: ${lastDataCol}`);
-  
-  // If there are empty columns after data, delete them
-  if (lastDataCol < lastCol) {
-    const colsToDelete = lastCol - lastDataCol;
-    console.log(`Deleting ${colsToDelete} empty columns`);
-    sheet.deleteColumns(lastDataCol + 1, colsToDelete);
-    
-    return `Cleaned up ${colsToDelete} empty columns. Sheet now has ${lastDataCol} columns.`;
-  }
-  
-  return 'No cleanup needed. Sheet structure is good.';
-}
-
-
 
 
 function refreshProjects() {
@@ -1001,9 +845,7 @@ function getOrganisationTypes() {
   }
 }
 
-// Add this function to save MOM data
-
-// Updated function to save MOM data with PDF generation
+//  function to save MOM data with PDF generation
 function saveMOMData(data) {
   try {
     console.log('📋 Saving MOM data for:', data.userId);
@@ -1393,8 +1235,6 @@ function createMOMPDFTemplate(data) {
   return html;
 }
 
-
-// Add this function to save schedule data
 // Updated function to save schedule data - EACH TASK AS SEPARATE ROW
 function saveScheduleData(data) {
   try {
@@ -1428,7 +1268,6 @@ function saveScheduleData(data) {
     
     let rowsAdded = 0;
     
-    // Save EACH TASK as a separate row
     data.tasks.forEach((task, index) => {
       // Prepare row data for EACH task
       const rowData = [
@@ -1472,9 +1311,6 @@ function saveScheduleData(data) {
   }
 }
 
-
-
-// ============================================
 // MY PROJECTS FUNCTIONS
 // ============================================
 
@@ -1511,7 +1347,8 @@ function getMyProjectsData() {
     const headers = data[0];
     
     // Find project ID column index
-    const projectIdIndex = headers.indexOf("ProjectID");
+    const projectIdIndex = headers.indexOf("Unique ID");
+    //const projectIdIndex = headers.indexOf("ProjectID"); CHAT 44
     
     if (projectIdIndex === -1) {
       return { 
@@ -1533,7 +1370,8 @@ function getMyProjectsData() {
       // Check if this is a project row (has ProjectID and no schedule data in column O)
       if (projectId && projectId.toString().trim() !== '') {
         // Check if column O (index 14) is empty - this indicates it's a project row, not schedule row
-        if (row[14] === '' || row[14] === null || row[14] === undefined) {
+        // If Supervisor Name is not assigned then it will ignore the Project List. CHAT 44
+        if (row[8] === '' || row[8] === null || row[8] === undefined) {
           const project = {};
           headers.forEach((header, index) => {
             project[header] = row[index];
@@ -1869,6 +1707,7 @@ function saveNewProject(formData) {
   }
 }
 
+
 // Helper function to find last row with data in specific columns
 function findLastRowInRange(sheet, startCol, endCol) {
   const data = sheet.getDataRange().getValues();
@@ -1893,9 +1732,6 @@ function findLastRowInRange(sheet, startCol, endCol) {
   return lastRow;
 }
 
-
-
-// Save project timeline to Projects_Data sheet
 // Save project timeline to Projects_Data sheet (APPEND mode)
 function saveProjectTimeline(timelineTasks) {
   console.log('=== SAVE PROJECT TIMELINE DEBUG ===');
@@ -2167,58 +2003,246 @@ function getAllProjectsData() {
   }
 }
 
+// Get ALL projects data (columns A:I) - SIMPLIFIED VERSION
 function getAllProjectsWithDetails() {
+  console.log('📋 Loading all projects data...');
+  
   try {
-    console.log('📋 Loading all projects with complete details...');
-    
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const projectsSheet = ss.getSheetByName("Projects_Data");
     
     if (!projectsSheet) {
       console.error('Projects_Data sheet not found');
-      return [];
+      return JSON.stringify([]);
+    }
+    
+    // Get only columns A:I (project data, not schedule data)
+    const lastRow = projectsSheet.getLastRow();
+    
+    if (lastRow <= 1) {
+      console.log('No project data found');
+      return JSON.stringify([]);
+    }
+    
+    // Get columns A to I (9 columns)
+    const data = projectsSheet.getRange(1, 1, lastRow, 9).getValues();
+    const headers = data[0];
+    
+    console.log('Headers found:', headers);
+    
+    const projects = [];
+    
+    // Process each row starting from row 2 (skip header)
+    for (let i = 1; i < data.length; i++) {
+      const row = data[i];
+      
+      // Check if this row has project data (has Unique ID in column A)
+      if (row[0] && row[0].toString().trim() !== '') {
+        const project = {
+          projectId: row[0],           // A: Unique ID (use as projectId)
+          timestamp: row[1],           // B: Timestamp
+          clientName: row[2],          // C: Client Name
+          projectAddress: row[3],      // D: Project Address
+          phoneNumber: row[4],         // E: Phone No.
+          drawingLinks: row[5],        // F: Drawings
+          projectType: row[6],         // G: Type
+          areaSqFt: row[7],           // H: Area Sq Ft
+          supervisorName: row[8]       // I: Supervisor Name
+        };
+        
+        // Clean up any undefined values
+        Object.keys(project).forEach(key => {
+          if (project[key] === undefined || project[key] === null) {
+            project[key] = '';
+          }
+        });
+        
+        projects.push(project);
+        console.log(`Added project: ${project.projectId}`);
+      }
+    }
+    
+    console.log(`✅ Found ${projects.length} projects`);
+    
+    // Return as JSON string
+    return JSON.stringify(projects);
+    
+  } catch (error) {
+    console.error('❌ Error in getAllProjectsWithDetails:', error);
+    return JSON.stringify([]);
+  }
+}
+
+// Get project details by ID - ADD TO MAIN_CODE.gs
+function getProjectDetails(projectId) {
+  console.log('📋 Getting project details for:', projectId);
+  
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const projectsSheet = ss.getSheetByName("Projects_Data");
+    
+    if (!projectsSheet) {
+      console.error('Projects_Data sheet not found');
+      return null;
     }
     
     const data = projectsSheet.getDataRange().getValues();
     const headers = data[0];
     
-    console.log('Headers found:', headers.slice(0, 9)); // A-I columns
+    // Find column indices
+    const projectIdIndex = headers.indexOf("Unique ID") !== -1 ? headers.indexOf("Unique ID") : 0;
+    const clientNameIndex = headers.indexOf("Client Name") !== -1 ? headers.indexOf("Client Name") : 2;
+    const addressIndex = headers.indexOf("Project Address") !== -1 ? headers.indexOf("Project Address") : 3;
+    const phoneIndex = headers.indexOf("Phone No.") !== -1 ? headers.indexOf("Phone No.") : 4;
+    const typeIndex = headers.indexOf("Type") !== -1 ? headers.indexOf("Type") : 6;
+    const areaIndex = headers.indexOf("Area Sq Ft") !== -1 ? headers.indexOf("Area Sq Ft") : 7;
+    const supervisorIndex = headers.indexOf("Supervisor Name") !== -1 ? headers.indexOf("Supervisor Name") : 8;
+    
+    console.log('Column indices:', { projectIdIndex, clientNameIndex, addressIndex, phoneIndex, typeIndex, areaIndex, supervisorIndex });
+    
+    // Search for the project
+    for (let i = 1; i < data.length; i++) {
+      const row = data[i];
+      const rowProjectId = row[projectIdIndex];
+      
+      if (rowProjectId && rowProjectId.toString().trim() === projectId) {
+        // Check if this is a project row (empty column O)
+        const columnOData = row[14]; // Column O
+        if (columnOData && columnOData.toString().trim() !== '') {
+          console.log('Skipping schedule row for project:', projectId);
+          continue;
+        }
+        
+        console.log('✅ Found project at row:', i + 1);
+        
+        const projectDetails = {
+          projectId: row[projectIdIndex] || '',
+          clientName: row[clientNameIndex] || '',
+          projectAddress: row[addressIndex] || '',
+          phoneNumber: row[phoneIndex] || '',
+          projectType: row[typeIndex] || '',
+          areaSqFt: row[areaIndex] || '',
+          supervisorName: row[supervisorIndex] || '',
+          // Add any other fields you need
+        };
+        
+        console.log('📄 Project details extracted:', projectDetails);
+        return projectDetails;
+      }
+    }
+    
+    console.log('❌ Project not found:', projectId);
+    return null;
+    
+  } catch (error) {
+    console.error('❌ Error in getProjectDetails:', error);
+    return null;
+  }
+}
+
+
+/// Chat 44
+// TEST FUNCTION - Corrected version
+function testGetAllProjectsWithDetails() {
+  console.log('🔍 TEST: Getting all projects with details...');
+  
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const projectsSheet = ss.getSheetByName("Projects_Data");
+    
+    console.log('✅ Sheet found:', projectsSheet.getName());
+    
+
+
+    // Get all data from columns A:I only
+    const lastRow = projectsSheet.getLastRow();
+    const lastColumn = Math.min(projectsSheet.getLastColumn(), 9); // Get up to column I only
+    
+    console.log('📊 Last row:', lastRow, 'Last column:', lastColumn);
+    
+    if (lastRow <= 1) {
+      console.log('📊 No data found (only headers or empty sheet)');
+      return JSON.stringify({ 
+        success: true, 
+        message: "No projects found", 
+        data: [] 
+      });
+    }
+    
+    const data = projectsSheet.getRange(1, 1, lastRow, lastColumn).getValues();
+    console.log('📊 Total rows loaded:', data.length);
+    console.log('📊 Total columns loaded:', data[0].length);
+    
+    // Log headers
+    const headers = data[0];
+    console.log('📋 Headers (A-I):');
+    headers.forEach((header, index) => {
+      console.log(`  ${String.fromCharCode(65 + index)}: "${header}"`);
+    });
     
     const projects = [];
     
     // Process each row (skip header)
     for (let i = 1; i < data.length; i++) {
       const row = data[i];
-      const columnOData = row[14]; // Column O
       
-      // Only include rows without schedule data (empty column O)
-      if (!columnOData || columnOData.toString().trim() === '') {
+      // Check if this row has any data in columns A:I
+      let hasData = false;
+      for (let j = 0; j < Math.min(9, row.length); j++) {
+        if (row[j] && row[j].toString().trim() !== '') {
+          hasData = true;
+          break;
+        }
+      }
+      
+      if (hasData) {
         const project = {
-          // Map all columns A-I
-          projectId: row[0] || '',           // A: Unique ID
-          timestamp: row[1] || '',           // B: Timestamp
-          clientName: row[2] || '',          // C: Client Name
-          projectAddress: row[3] || '',      // D: Project Address
-          phoneNumber: row[4] || '',         // E: Phone No.
-          drawingLinks: row[5] || '',        // F: Drawings
-          projectType: row[6] || '',         // G: Type
-          areaSqFt: row[7] || '',           // H: Area Sq Ft
-          supervisorName: row[8] || ''       // I: Supervisor Name
+          uniqueId: row[0] || '',           // A: Unique ID (NOT ProjectID)
+          timestamp: row[1] || '',          // B: Timestamp
+          clientName: row[2] || '',         // C: Client Name
+          projectAddress: row[3] || '',     // D: Project Address
+          phoneNumber: row[4] || '',        // E: Phone No.
+          drawingLinks: row[5] || '',       // F: Drawings
+          projectType: row[6] || '',        // G: Type
+          areaSqFt: row[7] || '',          // H: Area Sq Ft
+          supervisorName: row[8] || ''      // I: Supervisor Name
         };
         
-        // Only add if it has a project ID
-        if (project.projectId && project.projectId.toString().trim() !== '') {
-          console.log(`✅ Adding project: ${project.projectId} - ${project.clientName}`);
+        // Only add if it has a Unique ID
+        if (project.uniqueId && project.uniqueId.toString().trim() !== '') {
+          console.log(`✅ Adding project: ${project.uniqueId} - ${project.clientName}`);
           projects.push(project);
+        } else {
+          console.log(`⏭️ Skipping row ${i + 1} - no Unique ID`);
         }
+      } else {
+        console.log(`⏭️ Skipping row ${i + 1} - no data in columns A:I`);
       }
     }
     
-    console.log(`📊 Total projects loaded: ${projects.length}`);
-    return projects;
+    console.log(`📊 Total projects found: ${projects.length}`);
+    
+    // Return test data - MUST RETURN JSON STRING for Google Apps Script
+    return JSON.stringify({ 
+      success: true,
+      message: `Found ${projects.length} projects`,
+      data: projects,
+      debug: {
+        totalRows: data.length,
+        headers: headers,
+        lastRow: lastRow,
+        lastColumn: lastColumn
+      }
+    });
     
   } catch (error) {
-    console.error('❌ Error in getAllProjectsWithDetails:', error);
-    return [];
+    console.error('❌ TEST ERROR:', error.toString());
+    console.error('Stack:', error.stack);
+    return JSON.stringify({
+      success: false,
+      message: error.toString(),
+      data: [],
+      error: error.stack
+    });
   }
 }
